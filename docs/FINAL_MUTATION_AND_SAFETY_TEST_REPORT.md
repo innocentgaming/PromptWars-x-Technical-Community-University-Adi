@@ -10,3 +10,6 @@
 | `M3_cold_chain_guard` | `redistribution.py` (`requires_cold_chain` vs `has_cold_chain`) | Disabled cold-chain compatibility check (`if False:`) | `test_approve_proposal_blocks_cold_chain_incompatible_destination` | **KILLED** (`rc=1`) |
 | `M4_double_order_guard` | `procurement.py` (`net_needed = max(0, gross_needed - redist_qty)`) | Removed pending redistribution deduction (`net_needed = gross_needed`) | `test_procurement_double_order_reduction_exact_math` | **KILLED** (`rc=1`) |
 | `M5_what_if_non_mutation_copy` | `digital_twin.py` (`stock_overrides = {}`) | Forced `stock_overrides = {(1, 1): 0}` on `demand_spike` | `test_what_if_demand_spike_preserves_baseline_stock_and_db` | **KILLED** (`rc=1`) |
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
