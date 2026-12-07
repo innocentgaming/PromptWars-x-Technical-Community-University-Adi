@@ -5,3 +5,6 @@
 - **Auditability:** All inventory updates, batch ingestions, quarantines, proposal generations, approvals/rejections, purchase orders, and facility creations write immutable `AuditLog` entries with UTC-aware timestamps (`DateTime(timezone=True)`).
 - **Safe Operational Boundaries:** Human-in-the-Loop approval is mandatory before ledger mutation; `/api/metrics` exposes operational counters without exposing passwords, tokens, or secrets.
 - **Regulatory Note:** No formal HIPAA/FDA regulatory certification is claimed; this is a technical engineering assessment of simulated supply-chain workflows.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
