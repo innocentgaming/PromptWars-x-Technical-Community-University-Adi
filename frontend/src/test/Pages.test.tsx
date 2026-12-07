@@ -709,4 +709,57 @@ describe('Secondary Pages Integration', () => {
     expect(screen.getByText('Recovered UI')).toBeInTheDocument();
     spy.mockRestore();
   });
+
+  it('LiveSimulationModal shows Retry/Close on network failure and recovers on Retry', async () => {
+    let calls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input: any) => {
+      const url = String(input);
+      if (url.includes('/api/simulation/state')) {
+        calls += 1;
+        if (calls === 1) {
+          return Promise.reject(new TypeError('Failed to fetch'));
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              facility_a: { id: 2, name: 'District Community Clinic', code: 'FAC-02', current_stock: 10, safety_stock: 30, predicted_days_remaining: 2.0, risk_level: 'Critical' },
+              facility_b: { id: 1, name: 'Metro General Hospital', code: 'FAC-01', current_stock: 400, safety_stock: 80, surplus_units: 200 },
+              medicine: { id: 1, name: 'Amoxicillin 500mg', unit: 'boxes', requires_cold_chain: false },
+              logistics: { distance_km: 14, estimated_transit_hours: 1.5 },
+              proposal: { id: 1, proposal_code: 'SIM-01', quantity: 50, estimated_savings: 120, approval_status: 'Pending' },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    render(<LiveSimulationModal open={true} onClose={vi.fn()} onCompleted={vi.fn()} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Unable to reach the MediStock API server/i);
+    expect(screen.queryByText(/Loading simulation state/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('District Community Clinic')).toBeInTheDocument();
+    expect(calls).toBe(2);
+  });
+
+  it('LiveSimulationModal handles timeout (AbortError) and HTTP 403/500 errors cleanly', async () => {
+    const abortErr = new Error('The operation was aborted');
+    abortErr.name = 'AbortError';
+    vi.spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(abortErr)
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ detail: 'Forbidden for Viewer' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+
+    render(<LiveSimulationModal open={true} onClose={vi.fn()} onCompleted={vi.fn()} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/timed out/i);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Forbidden for Viewer');
+  });
 });

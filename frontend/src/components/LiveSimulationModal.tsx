@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -35,8 +35,41 @@ export function LiveSimulationModal({
   const [step, setStep] = useState(1);
   const [state, setState] = useState<any>(null);
   const [result, setResult] = useState<{ before: any; after: any } | null>(null);
+  const [fetching, setFetching] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const loadState = useCallback(async () => {
+    setFetching(true);
+    setError(null);
+    try {
+      const data = await api.getSimulationState();
+      if (!mountedRef.current) return;
+      setState(data);
+      if (data?.proposal?.approval_status === 'Approved') {
+        setStep(9);
+      } else {
+        setStep(1);
+        setResult(null);
+      }
+    } catch (e: any) {
+      if (mountedRef.current) {
+        setError(e?.message || 'Unable to load simulation state.');
+      }
+    } finally {
+      if (mountedRef.current) {
+        setFetching(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -44,7 +77,8 @@ export function LiveSimulationModal({
     api
       .getSimulationState()
       .then((data) => {
-        if (!active) return;
+        if (!active || !mountedRef.current) return;
+        setError(null);
         setState(data);
         if (data?.proposal?.approval_status === 'Approved') {
           setStep(9);
@@ -54,7 +88,12 @@ export function LiveSimulationModal({
         }
       })
       .catch((e: any) => {
-        if (active) setError(e.message);
+        if (active && mountedRef.current) {
+          setError(e?.message || 'Unable to load simulation state.');
+        }
+      })
+      .finally(() => {
+        if (active && mountedRef.current) setFetching(false);
       });
     return () => {
       active = false;
@@ -62,34 +101,38 @@ export function LiveSimulationModal({
   }, [open]);
 
   const handleApproveTransfer = async () => {
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
       const res = await api.executeSimulationTransfer();
+      if (!mountedRef.current) return;
       setResult(res);
       setState(res.after);
       setStep(9);
       onCompleted();
     } catch (e: any) {
-      setError(e.message);
+      if (mountedRef.current) setError(e?.message || 'Failed to execute simulation transfer.');
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
   };
 
   const handleReset = async () => {
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
       const fresh = await api.resetSimulation();
+      if (!mountedRef.current) return;
       setState(fresh);
       setResult(null);
       setStep(1);
       onCompleted();
     } catch (e: any) {
-      setError(e.message);
+      if (mountedRef.current) setError(e?.message || 'Failed to reset simulation.');
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
   };
 
@@ -108,13 +151,31 @@ export function LiveSimulationModal({
       maxWidth="max-w-4xl"
     >
       {error && (
-        <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
           {error}
         </div>
       )}
 
-      {!state ? (
-        <div className="py-12 text-center text-sm text-slate-500">Loading simulation state...</div>
+      {fetching && !state ? (
+        <div role="status" aria-live="polite" className="py-12 text-center text-sm text-slate-600">
+          Loading simulation state...
+        </div>
+      ) : !state || !facA || !facB ? (
+        <div className="space-y-4 py-8 text-center">
+          <p className="text-sm text-slate-700">
+            {error
+              ? 'The live simulation service could not be reached right now.'
+              : 'Simulation scenario data is not ready yet.'}
+          </p>
+          <div className="flex items-center justify-center gap-2">
+            <Button variant="teal" size="sm" onClick={loadState} disabled={fetching}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Retry
+            </Button>
+            <Button variant="outline" size="sm" onClick={onClose}>
+              Close
+            </Button>
+          </div>
+        </div>
       ) : (
         <div className="space-y-5">
           {/* Stepper Progress */}

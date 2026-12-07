@@ -15,7 +15,7 @@ import type {
   WhatIfResponse,
 } from '../types';
 
-const RAW_API_URL = import.meta.env.VITE_API_URL || '';
+const RAW_API_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 const API_BASE = RAW_API_URL && !RAW_API_URL.startsWith('http') ? `https://${RAW_API_URL}` : RAW_API_URL;
 
 let activeToken: string | null =
@@ -54,15 +54,26 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     ...(options.headers as Record<string, string> | undefined),
   };
 
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const controller = new AbortController();
   const timeoutId = typeof window !== 'undefined' ? window.setTimeout(() => controller.abort(), 60000) : null;
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}${path}`, {
+    res = await fetch(`${API_BASE}${normalizedPath}`, {
       ...options,
       headers,
       signal: options.signal ?? controller.signal,
     });
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error('Request timed out while waiting for the API server. Please retry.');
+    }
+    if (err instanceof TypeError) {
+      throw new Error(
+        'Unable to reach the MediStock API server (network or CORS error). Please verify the backend is awake and retry.'
+      );
+    }
+    throw err;
   } finally {
     if (timeoutId !== null) window.clearTimeout(timeoutId);
   }
