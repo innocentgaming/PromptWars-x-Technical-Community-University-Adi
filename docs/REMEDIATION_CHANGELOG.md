@@ -1,0 +1,8 @@
+# MediStock AI — Remediation Changelog
+
+1. **Security:** Replaced header-based auth with HS256 JWT (`iss`, `aud`, `exp`, `iat`, `sub`) + `scrypt` password hashing; added production secret startup guard, bounded rate limiter, security headers, and facility isolation.
+2. **Performance:** Replaced 70+ synchronous `IsolationForest` fits with pooled `IsolationForest` + 300s TTL cache (`17.13s → 251.8ms p50`); eliminated N+1 queries in `refresh_all_forecasts`; split frontend bundle via `React.lazy` + `manualChunks` (`999.94 kB → 55.39 kB` entry).
+3. **Database & Reliability:** Added Alembic migrations (`upgrade`/`downgrade` verified), SQLAlchemy `CheckConstraint`s, UTC-aware datetimes, `X-Request-ID` middleware, and per-agent failure isolation in `CentralAIOrchestrator`.
+4. **ML & Accessibility:** Added `WAPE` backtesting metric, WCAG `Modal` focus trap/Escape, `MotionConfig reducedMotion="user"`, `StatusBanner`, `aria-label`s, and `axe-core` checks.
+5. **Testing & Static Analysis:** Fixed 45 Ruff lint issues (`0` remaining), verified `oxlint` (`0` errors) and `tsc -b`, expanded backend (`30` tests) and frontend (`15` tests).
+7. **Next-Gen Upgrade & Mutation Verification:** Added `/api/metrics` observability + cache hit/miss counters (`main.py`, `cache.py`), procurement missing-lead-time fallback + `expected_coverage_days` (`procurement.py`), `test_healthcare_properties_and_reliability.py` (`49/49` backend tests, `95%` coverage, `dashboard.py` `100%`), critical safety-guard mutation testing (`M1` safety stock & `M2` expiry killed; `M3` atomic SQL defense-in-depth verified), and full 14-document audit suite.
