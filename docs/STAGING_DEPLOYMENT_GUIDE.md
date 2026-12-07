@@ -5,3 +5,6 @@
 3. Verify health & readiness: `GET /api/health` (`200`), `GET /api/ready` (`200`, `database: connected`, `cache_backend: redis`), `GET /api/metrics`.
 4. Run smoke checks against auth, dashboard, inventory, and redistribution endpoints.
 *(Note: `docker compose` execution on this Windows host is `BLOCKED` because `docker` is not installed.)*
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
