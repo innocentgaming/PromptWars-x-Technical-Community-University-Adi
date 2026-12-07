@@ -21,7 +21,7 @@ services:
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://medistock-web.onrender.com,http://localhost:5173
+        value: https://medistock-web-l55h.onrender.com,https://medistock-web.onrender.com,http://localhost:5173
       - key: GEMINI_API_KEY
         sync: false
 
