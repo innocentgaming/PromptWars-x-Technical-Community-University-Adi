@@ -92,6 +92,10 @@ export interface ForecastItem {
   explanation: string;
   recommended_action: string;
   series: ForecastSeriesPoint[];
+  days_remaining_low?: number;
+  days_remaining_high?: number;
+  best_benchmark_model?: string;
+  model_benchmarks?: Array<{ model: string; mae: number; rmse: number; wape?: number }>;
 }
 
 export interface BatchExpiryItem {
@@ -318,4 +322,197 @@ export interface WhatIfResponse {
       dest_days_after: number;
     }>;
   };
+}
+
+export interface AuthUser {
+  username: string;
+  role: Role;
+  facility_id: number | null;
+  full_name: string;
+}
+
+export interface FacilityCreatePayload {
+  code: string;
+  name: string;
+  facility_type: string;
+  region: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  has_cold_chain: boolean;
+  storage_capacity_units: number;
+  contact_name: string;
+  contact_email: string;
+}
+
+export interface Medicine {
+  id: number;
+  name: string;
+  sku: string;
+  category: string;
+  unit: string;
+  unit_cost: number;
+  requires_cold_chain: boolean;
+  supplier_lead_time_days: number;
+}
+
+export interface ExpirySummary {
+  expired_batches: number;
+  expiring_7d_batches: number;
+  expiring_30d_batches: number;
+  potential_wastage_units: number;
+  potential_wastage_value: number;
+}
+
+export interface TransferLogItem {
+  id: number;
+  source_facility_name: string;
+  destination_facility_name: string;
+  medicine_name: string;
+  batch_number: string;
+  quantity: number;
+  executed_by: string;
+  executed_at: string;
+}
+
+export interface ReportsAnalyticsData {
+  total_active_po_spend: number;
+  procurement_by_category: Array<{
+    category: string;
+    estimated_cost: number;
+  }>;
+  network_links: Array<{
+    id: number;
+    source_code: string;
+    dest_code: string;
+    medicine_name: string;
+    quantity: number;
+    status: string;
+    distance_km?: number;
+    transit_hours?: number;
+  }>;
+  heatmap: Array<{
+    medicine_name: string;
+    medicine_sku: string;
+    facility_code: string;
+    facility_name: string;
+    risk_level: string;
+    risk_score: number;
+    days_remaining: number;
+  }>;
+}
+
+export interface ThresholdSettings {
+  critical_days_threshold: number;
+  high_days_threshold: number;
+  medium_days_threshold: number;
+  min_shelf_life_after_transit_days: number;
+}
+
+export interface SettingsData {
+  thresholds: ThresholdSettings;
+  ai_status?: {
+    gemini_configured?: boolean;
+    model?: string;
+  };
+  environment?: string;
+  audit_logs?: Array<{
+    id: number;
+    actor: string;
+    actor_role: string;
+    action: string;
+    entity_type: string;
+    entity_id?: string | number | null;
+    details?: string | null;
+    created_at: string;
+  }>;
+}
+
+export interface SimulationFacilitySnapshot {
+  code?: string;
+  name: string;
+  current_stock: number;
+  safety_stock?: number;
+  transferable_surplus?: number;
+  avg_daily_demand: number;
+  predicted_days_remaining: number;
+  risk_level: string;
+}
+
+export interface SimulationProposal {
+  id: number;
+  proposal_code: string;
+  quantity: number;
+  batch_number: string;
+  approval_status: string;
+  estimated_savings: number;
+  risk_reduction_summary: string;
+}
+
+export interface SimulationState {
+  ready: boolean;
+  message?: string;
+  medicine?: {
+    id?: number;
+    name: string;
+    sku: string;
+    unit?: string;
+    storage_requirement?: string;
+  };
+  logistics?: {
+    distance_km?: number;
+    estimated_transit_hours?: number;
+    cold_chain?: boolean;
+    selected_batch?: string;
+    selected_batch_expiry?: string;
+  };
+  facility_a?: SimulationFacilitySnapshot;
+  facility_b?: SimulationFacilitySnapshot;
+  proposal?: SimulationProposal | null;
+}
+
+export interface SimulationExecuteResponse {
+  before: SimulationState;
+  after: SimulationState;
+  message?: string;
+}
+
+export interface AnomalyItem {
+  id: number;
+  facility_id: number;
+  facility_name: string;
+  medicine_id: number;
+  medicine_name: string;
+  z_score: number;
+  severity: string;
+  detected_date: string;
+  description: string;
+}
+
+export interface LpOptimizerResponse {
+  solver?: string;
+  solver_status: string;
+  transfers_recommended: number;
+  total_units_redistributed: number;
+  shortage_coverage_pct?: number;
+  total_transfer_cost?: number;
+  total_estimated_savings?: number;
+  estimated_savings: number;
+  allocations?: Array<{
+    source_code: string;
+    destination_code: string;
+    medicine_name: string;
+    quantity: number;
+    unit?: string;
+    dest_days_before?: number;
+    dest_days_after?: number;
+  }>;
+}
+
+export interface RagAskResponse {
+  question: string;
+  answer: string;
+  engine: string;
+  supporting_facts: string[];
+  recommended_actions: string[];
 }

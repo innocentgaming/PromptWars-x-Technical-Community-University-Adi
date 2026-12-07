@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowUpDown, Download, Edit3, Snowflake } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getErrorMessage } from '../api/client';
 import type { Facility, InventoryItem } from '../types';
 import { Badge, Button, Card, Modal, PageHeader, SearchInput } from '../components/ui';
 
@@ -66,8 +66,8 @@ export function InventoryPage({
       setEditing(null);
       load();
       onDataChange();
-    } catch (err: any) {
-      setEditError(err.message);
+    } catch (err: unknown) {
+      setEditError(getErrorMessage(err));
     }
   };
 

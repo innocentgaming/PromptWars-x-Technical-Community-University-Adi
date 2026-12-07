@@ -8,7 +8,8 @@ import {
   Truck,
   AlertTriangle,
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getErrorMessage } from '../api/client';
+import type { SimulationExecuteResponse, SimulationState } from '../types';
 import { Badge, Button, Card, Modal } from './ui';
 
 const STEPS = [
@@ -33,8 +34,8 @@ export function LiveSimulationModal({
   onCompleted: () => void;
 }) {
   const [step, setStep] = useState(1);
-  const [state, setState] = useState<any>(null);
-  const [result, setResult] = useState<{ before: any; after: any } | null>(null);
+  const [state, setState] = useState<SimulationState | null>(null);
+  const [result, setResult] = useState<SimulationExecuteResponse | null>(null);
   const [fetching, setFetching] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,9 +61,9 @@ export function LiveSimulationModal({
         setStep(1);
         setResult(null);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (mountedRef.current) {
-        setError(e?.message || 'Unable to load simulation state.');
+        setError(getErrorMessage(e, 'Unable to load simulation state.'));
       }
     } finally {
       if (mountedRef.current) {
@@ -87,9 +88,9 @@ export function LiveSimulationModal({
           setResult(null);
         }
       })
-      .catch((e: any) => {
+      .catch((e: unknown) => {
         if (active && mountedRef.current) {
-          setError(e?.message || 'Unable to load simulation state.');
+          setError(getErrorMessage(e, 'Unable to load simulation state.'));
         }
       })
       .finally(() => {
@@ -111,8 +112,8 @@ export function LiveSimulationModal({
       setState(res.after);
       setStep(9);
       onCompleted();
-    } catch (e: any) {
-      if (mountedRef.current) setError(e?.message || 'Failed to execute simulation transfer.');
+    } catch (e: unknown) {
+      if (mountedRef.current) setError(getErrorMessage(e, 'Failed to execute simulation transfer.'));
     } finally {
       if (mountedRef.current) setLoading(false);
     }
@@ -129,8 +130,8 @@ export function LiveSimulationModal({
       setResult(null);
       setStep(1);
       onCompleted();
-    } catch (e: any) {
-      if (mountedRef.current) setError(e?.message || 'Failed to reset simulation.');
+    } catch (e: unknown) {
+      if (mountedRef.current) setError(getErrorMessage(e, 'Failed to reset simulation.'));
     } finally {
       if (mountedRef.current) setLoading(false);
     }
@@ -330,7 +331,7 @@ export function LiveSimulationModal({
                     <CheckCircle2 className="h-4.5 w-4.5" />
                     Simulation Complete — Redistribution Executed & Forecasts Recalculated
                   </div>
-                  {result ? (
+                  {result?.before.facility_a && result?.after.facility_a ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="rounded-lg border border-rose-200 bg-rose-50/50 p-3 text-xs">
                         <div className="font-semibold text-rose-800">BEFORE TRANSFER ({facA?.name})</div>

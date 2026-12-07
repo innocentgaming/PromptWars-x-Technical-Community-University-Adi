@@ -1,19 +1,38 @@
 import type {
   AlertItem,
+  AnomalyItem,
+  AuthUser,
   BatchExpiryItem,
   DashboardData,
   DecisionBrief,
   DigitalTwinData,
+  ExpirySummary,
   Facility,
+  FacilityCreatePayload,
   ForecastItem,
   InventoryItem,
+  LpOptimizerResponse,
+  Medicine,
   OrchestrationResponse,
   ProcurementRecommendation,
   PurchaseOrder,
+  RagAskResponse,
   RedistributionProposal,
+  ReportsAnalyticsData,
+  SettingsData,
+  SimulationExecuteResponse,
+  SimulationState,
+  ThresholdSettings,
+  TransferLogItem,
   UserContext,
   WhatIfResponse,
 } from '../types';
+
+export function getErrorMessage(err: unknown, fallback = 'An unexpected error occurred.'): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (typeof err === 'string' && err) return err;
+  return fallback;
+}
 
 export function normalizeApiBase(rawUrl: string): string {
   const trimmed = rawUrl.trim().replace(/\/+$/, '');
@@ -78,8 +97,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       headers,
       signal: options.signal ?? controller.signal,
     });
-  } catch (err: any) {
-    if (err?.name === 'AbortError') {
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'AbortError') {
       throw new Error('Request timed out while waiting for the API server. Please retry.');
     }
     if (err instanceof TypeError) {
@@ -110,14 +129,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   login: async (username: string, password: string) => {
-    const res = await request<{ access_token: string; token_type: string; user: any }>('/api/auth/login', {
+    const res = await request<{ access_token: string; token_type: string; user: AuthUser }>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     });
     setAuthToken(res.access_token);
     return res;
   },
-  getMe: () => request<any>('/api/auth/me'),
+  getMe: () => request<AuthUser>('/api/auth/me'),
 
   getDashboard: (facilityId?: number | null) =>
     request<DashboardData>(`/api/dashboard${facilityId ? `?facility_id=${facilityId}` : ''}`),
@@ -129,10 +148,10 @@ export const api = {
     const qs = params.toString();
     return request<Facility[]>(`/api/facilities${qs ? `?${qs}` : ''}`);
   },
-  createFacility: (payload: any) =>
+  createFacility: (payload: FacilityCreatePayload) =>
     request<Facility>('/api/facilities', { method: 'POST', body: JSON.stringify(payload) }),
 
-  getMedicines: () => request<any[]>('/api/medicines'),
+  getMedicines: () => request<Medicine[]>('/api/medicines'),
   getInventory: (params: { facilityId?: number | null; category?: string; risk?: string; search?: string } = {}) => {
     const qs = new URLSearchParams();
     if (params.facilityId) qs.set('facility_id', String(params.facilityId));
@@ -163,7 +182,7 @@ export const api = {
     if (params.status && params.status !== 'All') qs.set('status_filter', params.status);
     if (params.search) qs.set('search', params.search);
     const s = qs.toString();
-    return request<{ summary: any; items: BatchExpiryItem[] }>(`/api/expiry${s ? `?${s}` : ''}`);
+    return request<{ summary: ExpirySummary; items: BatchExpiryItem[] }>(`/api/expiry${s ? `?${s}` : ''}`);
   },
   toggleQuarantine: (batchId: number) =>
     request<{ id: number; batch_number: string; is_quarantined: boolean }>(`/api/expiry/${batchId}/quarantine`, {
@@ -182,7 +201,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ notes }),
     }),
-  getTransfers: () => request<any[]>('/api/redistribution/transfers'),
+  getTransfers: () => request<TransferLogItem[]>('/api/redistribution/transfers'),
 
   getProcurementRecs: (facilityId?: number | null) =>
     request<ProcurementRecommendation[]>(
@@ -210,26 +229,26 @@ export const api = {
   resolveAlert: (id: number) => request<{ id: number; is_resolved: boolean }>(`/api/alerts/${id}/resolve`, { method: 'POST' }),
 
   getReports: (facilityId?: number | null) =>
-    request<any>(`/api/reports/analytics${facilityId ? `?facility_id=${facilityId}` : ''}`),
+    request<ReportsAnalyticsData>(`/api/reports/analytics${facilityId ? `?facility_id=${facilityId}` : ''}`),
 
-  getSettings: () => request<any>('/api/settings'),
-  updateThresholds: (payload: any) =>
-    request<any>('/api/settings/thresholds', { method: 'PUT', body: JSON.stringify(payload) }),
+  getSettings: () => request<SettingsData>('/api/settings'),
+  updateThresholds: (payload: ThresholdSettings) =>
+    request<SettingsData>('/api/settings/thresholds', { method: 'PUT', body: JSON.stringify(payload) }),
 
-  getSimulationState: () => request<any>('/api/simulation/state'),
-  executeSimulationTransfer: () => request<any>('/api/simulation/execute', { method: 'POST' }),
+  getSimulationState: () => request<SimulationState>('/api/simulation/state'),
+  executeSimulationTransfer: () => request<SimulationExecuteResponse>('/api/simulation/execute', { method: 'POST' }),
   resetSimulation: () =>
-    request<any>('/api/simulation/reset', {
+    request<SimulationState>('/api/simulation/reset', {
       method: 'POST',
       body: JSON.stringify({ confirm: 'RESET_SIMULATION' }),
     }),
 
   getAnomalies: (facilityId?: number | null) =>
-    request<any[]>(`/api/anomalies${facilityId ? `?facility_id=${facilityId}` : ''}`),
-  runLpOptimizer: () => request<any>('/api/optimizer/solve'),
+    request<AnomalyItem[]>(`/api/anomalies${facilityId ? `?facility_id=${facilityId}` : ''}`),
+  runLpOptimizer: () => request<LpOptimizerResponse>('/api/optimizer/solve'),
   orchestrateAgents: () => request<OrchestrationResponse>('/api/agents/orchestrate'),
   ragAsk: (question: string) =>
-    request<any>('/api/ai/rag', { method: 'POST', body: JSON.stringify({ question }) }),
+    request<RagAskResponse>('/api/ai/rag', { method: 'POST', body: JSON.stringify({ question }) }),
   getDigitalTwin: () => request<DigitalTwinData>('/api/digital-twin'),
   runWhatIf: (payload: {
     scenario_type: string;

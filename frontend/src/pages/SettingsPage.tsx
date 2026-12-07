@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RotateCcw, Save, Shield, UserCheck } from 'lucide-react';
-import { api } from '../api/client';
-import type { Facility, Role, UserContext } from '../types';
+import { api, getErrorMessage } from '../api/client';
+import type { Facility, Role, SettingsData, UserContext } from '../types';
 import { Badge, Button, Card, PageHeader } from '../components/ui';
 
 export function SettingsPage({
@@ -14,7 +14,7 @@ export function SettingsPage({
   facilities?: Facility[];
   onDataChange: () => void;
 }) {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<SettingsData | null>(null);
   const [thresholds, setThresholds] = useState({
     critical_days_threshold: 7,
     high_days_threshold: 14,
@@ -44,8 +44,8 @@ export function SettingsPage({
       setMessage('Forecasting thresholds updated and ML forecasts recalculated.');
       load();
       onDataChange();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     }
   };
 
@@ -57,8 +57,8 @@ export function SettingsPage({
       setMessage('Simulated dataset reset to initial baseline.');
       load();
       onDataChange();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     }
   };
 
@@ -74,8 +74,8 @@ export function SettingsPage({
         facilityId: res.user.facility_id,
       });
       setMessage(`Authenticated as ${res.user.full_name} (${res.user.role}) via signed JWT.`);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     }
   };
 
@@ -209,7 +209,7 @@ export function SettingsPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {data?.audit_logs?.map((log: any) => (
+              {data?.audit_logs?.map((log) => (
                 <tr key={log.id}>
                   <td className="px-4 py-2.5 text-slate-500">{new Date(log.created_at).toLocaleString()}</td>
                   <td className="px-4 py-2.5 font-medium text-slate-800">

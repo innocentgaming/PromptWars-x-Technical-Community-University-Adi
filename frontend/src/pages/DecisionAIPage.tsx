@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bot, BrainCircuit, Send, Sparkles } from 'lucide-react';
 import { api } from '../api/client';
-import type { DecisionBrief, PageId } from '../types';
+import type { DecisionBrief, OrchestrationResponse, PageId, RagAskResponse } from '../types';
 import { Badge, Button, Card, PageHeader } from '../components/ui';
 
 const SAMPLE_QUESTIONS = [
@@ -20,9 +20,9 @@ export function DecisionAIPage({
   refreshKey: number;
 }) {
   const [briefs, setBriefs] = useState<DecisionBrief[]>([]);
-  const [orchestration, setOrchestration] = useState<any>(null);
+  const [orchestration, setOrchestration] = useState<OrchestrationResponse | null>(null);
   const [question, setQuestion] = useState('');
-  const [qaResult, setQaResult] = useState<any>(null);
+  const [qaResult, setQaResult] = useState<RagAskResponse | null>(null);
   const [asking, setAsking] = useState(false);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function DecisionAIPage({
             <Badge variant="teal">{orchestration.execution_mode}</Badge>
           </div>
           <div className="grid gap-3 md:grid-cols-5">
-            {orchestration.agent_traces.map((t: any) => (
+            {orchestration.agent_traces.map((t) => (
               <div key={t.agent} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
                 <div className="flex items-center justify-between gap-1">
                   <span className="font-semibold text-slate-900">{t.agent}</span>

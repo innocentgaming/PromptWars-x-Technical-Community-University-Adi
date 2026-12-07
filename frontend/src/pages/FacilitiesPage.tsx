@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Building2, MapPin, Plus, Snowflake, Thermometer } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getErrorMessage } from '../api/client';
 import type { Facility } from '../types';
 import { Badge, Button, Card, Modal, PageHeader, SearchInput } from '../components/ui';
 
@@ -41,8 +41,8 @@ export function FacilitiesPage({ onDataChange }: { onDataChange: () => void }) {
       setModalOpen(false);
       load();
       onDataChange();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     }
   };
 

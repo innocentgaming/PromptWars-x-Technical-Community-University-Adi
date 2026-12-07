@@ -182,9 +182,9 @@ export function PredictionsPage({
                 <div className="rounded-lg bg-slate-50 p-3">
                   <div className="text-[11px] text-slate-500">Predicted Demand</div>
                   <div className="text-base font-semibold text-slate-900">{selected.avg_daily_demand}/day</div>
-                  {(selected as any).days_remaining_low !== undefined && selected.predicted_days_remaining < 999 && (
+                  {selected.days_remaining_low !== undefined && selected.predicted_days_remaining < 999 && (
                     <div className="text-[10px] text-slate-500">
-                      90% CI: {(selected as any).days_remaining_low}–{(selected as any).days_remaining_high}d
+                      90% CI: {selected.days_remaining_low}–{selected.days_remaining_high}d
                     </div>
                   )}
                 </div>
@@ -259,16 +259,16 @@ export function PredictionsPage({
                 </p>
               </div>
 
-              {(selected as any).model_benchmarks?.length > 0 && (
+              {selected.model_benchmarks && selected.model_benchmarks.length > 0 && (
                 <div className="rounded-xl border border-slate-200 p-4">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-900">
                       14-Day Holdout Backtest Benchmark (vs. Simple Baselines)
                     </span>
-                    <Badge variant="teal">Best: {(selected as any).best_benchmark_model}</Badge>
+                    <Badge variant="teal">Best: {selected.best_benchmark_model}</Badge>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-5">
-                    {(selected as any).model_benchmarks.map((b: any) => (
+                    {selected.model_benchmarks.map((b) => (
                       <div key={b.model} className="rounded-lg bg-slate-50 p-2 text-[11px]">
                         <div className="font-semibold text-slate-800 truncate" title={b.model}>{b.model}</div>
                         <div className="mt-1 text-slate-600">MAE: <strong>{b.mae}</strong></div>

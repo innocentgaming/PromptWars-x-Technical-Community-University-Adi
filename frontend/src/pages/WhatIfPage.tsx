@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, FlaskConical, Play, ShieldCheck } from 'lucide-react';
 import { api } from '../api/client';
-import type { Facility } from '../types';
+import type { Facility, WhatIfResponse } from '../types';
 import { Badge, Button, Card, PageHeader } from '../components/ui';
 
 export function WhatIfPage({ facilities }: { facilities: Facility[] }) {
@@ -9,7 +9,7 @@ export function WhatIfPage({ facilities }: { facilities: Facility[] }) {
   const [demandPct, setDemandPct] = useState(40);
   const [delayDays, setDelayDays] = useState(5);
   const [blockedFacId, setBlockedFacId] = useState<number>(facilities[0]?.id || 1);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<WhatIfResponse | null>(null);
   const [loading, setLoading] = useState(false);
 
   const runScenario = async () => {
@@ -194,7 +194,7 @@ export function WhatIfPage({ facilities }: { facilities: Facility[] }) {
               </h3>
             </div>
             <div className="space-y-2">
-              {result.lp_intervention.top_allocations.map((a: any, idx: number) => (
+              {result.lp_intervention.top_allocations.map((a, idx) => (
                 <div
                   key={idx}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs"

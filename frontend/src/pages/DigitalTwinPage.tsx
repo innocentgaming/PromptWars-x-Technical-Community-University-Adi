@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Activity, ArrowRight, Network, Snowflake, Truck } from 'lucide-react';
 import { api } from '../api/client';
+import type { DigitalTwinData } from '../types';
 import { Badge, Card, PageHeader } from '../components/ui';
 
 export function DigitalTwinPage({ refreshKey }: { refreshKey: number }) {
-  const [twin, setTwin] = useState<{ nodes: any[]; connections: any[] } | null>(null);
+  const [twin, setTwin] = useState<DigitalTwinData | null>(null);
 
   useEffect(() => {
     api.getDigitalTwin().then(setTwin);
@@ -151,7 +152,7 @@ export function DigitalTwinPage({ refreshKey }: { refreshKey: number }) {
                 <div className="rounded-lg bg-rose-50/70 p-2.5">
                   <div className="text-[11px] font-semibold text-rose-800">Predicted Shortage Points:</div>
                   <ul className="mt-1 space-y-0.5 text-[11px] text-rose-700">
-                    {n.shortage_points.map((sp: any, idx: number) => (
+                    {n.shortage_points.map((sp, idx) => (
                       <li key={idx} className="flex justify-between">
                         <span>{sp.medicine_name}</span>
                         <strong>{sp.days_remaining}d ({sp.risk_level})</strong>

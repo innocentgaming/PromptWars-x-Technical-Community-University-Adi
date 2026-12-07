@@ -1,7 +1,12 @@
-# MediStock AI — Final Remediation Changelog
+# MediStock AI — Final Remediation Changelog (`FINAL_REMEDIATION_CHANGELOG.md`)
 
-See [REMEDIATION_CHANGELOG.md](REMEDIATION_CHANGELOG.md) for cycles 1–7, plus Cycle 8:
-8. **CI Live Services, Load & 100% Mutation Kill Verification:** Added `live-postgres-redis-ci` (`postgres:16-alpine` + `redis:7-alpine`) to `.github/workflows/ci.yml`; executed 1/10/16/50/100 concurrent load benchmark (`0/100` errors, `84.3 req/s`); added 3 targeted regression tests (`test_approve_proposal_blocks_cold_chain_incompatible_destination`, `test_procurement_double_order_reduction_exact_math`, `test_what_if_demand_spike_preserves_baseline_stock_and_db`) reaching **`52/52` backend tests (`95%` coverage)** and **`5/5` (100%) safety-guard mutants killed**.
-
----
-*Verified: 2026-12-07 | MediStock AI Engineering Audit*
+## Changes Made in This Transformation
+1. **`frontend/src/types/index.ts`:** Added strict interfaces (`AuthUser`, `FacilityCreatePayload`, `Medicine`, `ExpirySummary`, `TransferLogItem`, `ReportsAnalyticsData`, `SettingsData`, `ThresholdSettings`, `SimulationState`, `SimulationExecuteResponse`, `AnomalyItem`, `LpOptimizerResponse`, `RagAskResponse`) and extended `ForecastItem`.
+2. **`frontend/src/api/client.ts`:**
+   - Added `normalizeApiBase()` to resolve bare Render service names (e.g., `medistock-api-sb2p`) to `https://medistock-api-sb2p.onrender.com`.
+   - Increased request timeout to `60s` for Render free-tier cold starts and classified `AbortError` vs network/CORS `TypeError` vs HTTP errors.
+   - Added `getErrorMessage(err: unknown)` and removed all `any` return/catch types.
+3. **`frontend/src/components/LiveSimulationModal.tsx`:** Added distinct `fetching`, `error` (`role="alert"` + **Retry** + **Close**), `not-ready`, and loaded UI states, duplicate-click guards, `mountedRef` unmount safety, and strict types.
+4. **`frontend/src/pages/` (`DashboardPage.tsx`, `DecisionAIPage.tsx`, `DigitalTwinPage.tsx`, `ExpiryPage.tsx`, `FacilitiesPage.tsx`, `InventoryPage.tsx`, `PredictionsPage.tsx`, `ProcurementPage.tsx`, `RedistributionPage.tsx`, `ReportsPage.tsx`, `SettingsPage.tsx`, `WhatIfPage.tsx`):** Replaced `any` annotations and unsafe casts with strict TypeScript interfaces and `getErrorMessage()`.
+5. **`frontend/src/App.tsx` & `frontend/src/pages/DashboardPage.tsx`:** Fixed responsive header wrapping (`min-h-16 flex-wrap`), `overflow-x-hidden` on root/`<main>`, and `max-w-full min-w-0` on `<select>` to achieve `0` horizontal overflow at 200% zoom (`720x450`) and mobile (`390x844`).
+6. **`frontend/src/test/Pages.test.tsx`:** Added regression tests for `LiveSimulationModal` network/Retry recovery, `AbortError`/HTTP `403`, and `normalizeApiBase()`.

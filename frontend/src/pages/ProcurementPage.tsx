@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ShoppingCart, ShieldCheck } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getErrorMessage } from '../api/client';
 import type { Facility, ProcurementRecommendation, PurchaseOrder } from '../types';
 import { Badge, Button, Card, PageHeader } from '../components/ui';
 
@@ -42,8 +42,8 @@ export function ProcurementPage({
       });
       load();
       onDataChange();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     } finally {
       setBusyKey(null);
     }

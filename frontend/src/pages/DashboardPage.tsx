@@ -27,7 +27,7 @@ import {
   YAxis,
 } from 'recharts';
 import { api } from '../api/client';
-import type { Facility, PageId } from '../types';
+import type { DashboardData, Facility, PageId } from '../types';
 import { Badge, Button, Card, KpiCard, PageHeader } from '../components/ui';
 
 const EXPIRY_COLORS = ['#e11d48', '#f59e0b', '#0284c7', '#6366f1', '#10b981'];
@@ -44,7 +44,7 @@ export function DashboardPage({
   refreshKey: number;
 }) {
   const [facilityId, setFacilityId] = useState<number | null>(null);
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -55,8 +55,6 @@ export function DashboardPage({
       active = false;
     };
   }, [facilityId, refreshKey]);
-
-  const loading = !data;
 
   const kpis = data?.kpis;
 
@@ -71,7 +69,7 @@ export function DashboardPage({
               aria-label="Filter dashboard by facility"
               value={facilityId ?? ''}
               onChange={(e) => setFacilityId(e.target.value ? Number(e.target.value) : null)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-teal-500 focus:outline-none"
+              className="max-w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-teal-500 focus:outline-none"
             >
               <option value="">All Facilities ({facilities.length})</option>
               {facilities.map((f) => (
@@ -87,7 +85,7 @@ export function DashboardPage({
         }
       />
 
-      {loading && !data ? (
+      {!data || !kpis ? (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-24 animate-pulse rounded-xl bg-slate-200/70" />
@@ -248,7 +246,7 @@ export function DashboardPage({
               </div>
               <div className="h-64" role="region" aria-label="Imminent stockout predictions bar chart">
                 <ul className="sr-only">
-                  {data.stockout_chart.map((entry: any) => (
+                  {data.stockout_chart.map((entry) => (
                     <li key={entry.label}>
                       {entry.label}: {entry.days_remaining} days remaining ({entry.risk_level} risk)
                     </li>
@@ -265,7 +263,7 @@ export function DashboardPage({
                       labelStyle={{ color: '#0f172a' }}
                     />
                     <Bar dataKey="days_remaining" name="Days Remaining" radius={[0, 6, 6, 0]}>
-                      {data.stockout_chart.map((entry: any, idx: number) => (
+                      {data.stockout_chart.map((entry, idx) => (
                         <Cell
                           key={idx}
                           fill={
@@ -291,7 +289,7 @@ export function DashboardPage({
               <p className="mb-4 text-xs text-slate-500">Current stock buffer comparison across network facilities</p>
               <div className="h-60" role="region" aria-label="Facility inventory versus safety stock bar chart">
                 <ul className="sr-only">
-                  {data.facility_comparison.map((fc: any) => (
+                  {data.facility_comparison.map((fc) => (
                     <li key={fc.code}>
                       {fc.code}: {fc.total_stock} current stock, {fc.safety_stock} safety stock
                     </li>
@@ -330,7 +328,7 @@ export function DashboardPage({
                       outerRadius={72}
                       paddingAngle={3}
                     >
-                      {data.expiry_distribution.map((_: any, idx: number) => (
+                      {data.expiry_distribution.map((_, idx) => (
                         <Cell key={idx} fill={EXPIRY_COLORS[idx % EXPIRY_COLORS.length]} />
                       ))}
                     </Pie>
@@ -343,7 +341,7 @@ export function DashboardPage({
                 </ResponsiveContainer>
               </div>
               <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
-                {data.expiry_distribution.map((item: any, idx: number) => (
+                {data.expiry_distribution.map((item, idx) => (
                   <div key={item.name} className="flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: EXPIRY_COLORS[idx] }} />
                     <span className="truncate">{item.name}: {item.value}</span>
@@ -366,7 +364,7 @@ export function DashboardPage({
                 </Button>
               </div>
               <div className="space-y-3">
-                {data.recent_recommendations.map((rec: any) => (
+                {data.recent_recommendations.map((rec) => (
                   <div key={rec.id} className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-slate-900">{rec.problem_detected}</span>
@@ -394,7 +392,7 @@ export function DashboardPage({
                     <TrendingDown className="h-4 w-4 text-emerald-500" /> No unresolved critical alerts.
                   </div>
                 ) : (
-                  data.critical_alerts.map((al: any) => (
+                  data.critical_alerts.map((al) => (
                     <div key={al.id} className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-slate-900">{al.title}</span>

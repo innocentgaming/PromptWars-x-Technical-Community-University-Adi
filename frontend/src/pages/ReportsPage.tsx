@@ -10,7 +10,7 @@ import {
   YAxis,
 } from 'recharts';
 import { api } from '../api/client';
-import type { Facility } from '../types';
+import type { Facility, ReportsAnalyticsData } from '../types';
 import { Badge, Card, PageHeader } from '../components/ui';
 
 export function ReportsPage({
@@ -21,7 +21,7 @@ export function ReportsPage({
   refreshKey: number;
 }) {
   const [facilityId, setFacilityId] = useState<number | null>(null);
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<ReportsAnalyticsData | null>(null);
 
   useEffect(() => {
     api.getReports(facilityId).then(setData);
@@ -32,10 +32,10 @@ export function ReportsPage({
   }
 
   // Group heatmap by medicine_sku
-  const meds = Array.from(new Set(data.heatmap.map((h: any) => h.medicine_name))) as string[];
-  const facs = Array.from(new Set(data.heatmap.map((h: any) => h.facility_code))) as string[];
-  const cellMap = new Map<string, any>();
-  data.heatmap.forEach((h: any) => cellMap.set(`${h.medicine_name}|${h.facility_code}`, h));
+  const meds = Array.from(new Set(data.heatmap.map((h) => h.medicine_name)));
+  const facs = Array.from(new Set(data.heatmap.map((h) => h.facility_code)));
+  const cellMap = new Map<string, ReportsAnalyticsData['heatmap'][number]>();
+  data.heatmap.forEach((h) => cellMap.set(`${h.medicine_name}|${h.facility_code}`, h));
 
   const getHeatColor = (lvl: string) => {
     if (lvl === 'Critical') return 'bg-rose-700 text-white';
@@ -102,7 +102,7 @@ export function ReportsPage({
             aria-label="Redistribution network flows list"
             className="max-h-64 space-y-2.5 overflow-y-auto pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           >
-            {data.network_links.slice(0, 12).map((link: any) => (
+            {data.network_links.slice(0, 12).map((link) => (
               <div
                 key={link.id}
                 className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs"

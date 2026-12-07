@@ -260,7 +260,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen bg-slate-50 text-slate-900">
+      <div className="flex min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
@@ -286,8 +286,8 @@ export function App() {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur sm:px-6">
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white/90 px-4 py-2 backdrop-blur sm:px-6">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
@@ -296,7 +296,9 @@ export function App() {
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
-              <Badge variant="neutral">Simulated Healthcare Network Data</Badge>
+              <span className="hidden sm:inline-flex">
+                <Badge variant="neutral">Simulated Healthcare Network Data</Badge>
+              </span>
             </div>
             <div className="flex items-center gap-2.5">
               {!isAuthenticated && (
@@ -310,7 +312,7 @@ export function App() {
             </div>
           </header>
 
-          <main id="main-content" tabIndex={-1} className="flex-1 p-4 focus:outline-none sm:p-6 lg:p-8">
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 overflow-x-hidden p-4 focus:outline-none sm:p-6 lg:p-8">
             <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
               {`Current view: ${currentNavLabel}`}
             </div>

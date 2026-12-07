@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, Check, Cpu, Eye, RefreshCw, ShieldCheck, Truck, X } from 'lucide-react';
-import { api } from '../api/client';
-import type { RedistributionProposal } from '../types';
+import { api, getErrorMessage } from '../api/client';
+import type { LpOptimizerResponse, RedistributionProposal, TransferLogItem } from '../types';
 import { Badge, Button, Card, Modal, PageHeader } from '../components/ui';
 
 export function RedistributionPage({
@@ -12,10 +12,10 @@ export function RedistributionPage({
   refreshKey: number;
 }) {
   const [proposals, setProposals] = useState<RedistributionProposal[]>([]);
-  const [transfers, setTransfers] = useState<any[]>([]);
+  const [transfers, setTransfers] = useState<TransferLogItem[]>([]);
   const [statusFilter, setStatusFilter] = useState('All');
   const [selected, setSelected] = useState<RedistributionProposal | null>(null);
-  const [milpResult, setMilpResult] = useState<any>(null);
+  const [milpResult, setMilpResult] = useState<LpOptimizerResponse | null>(null);
   const [solvingMilp, setSolvingMilp] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,8 +35,8 @@ export function RedistributionPage({
       await api.generateProposals();
       load();
       onDataChange();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     }
   };
 
@@ -46,8 +46,8 @@ export function RedistributionPage({
     try {
       const res = await api.runLpOptimizer();
       setMilpResult(res);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     } finally {
       setSolvingMilp(false);
     }
@@ -61,8 +61,8 @@ export function RedistributionPage({
       if (selected?.id === id) setSelected(updated);
       load();
       onDataChange();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     } finally {
       setBusyId(null);
     }
@@ -76,8 +76,8 @@ export function RedistributionPage({
       if (selected?.id === id) setSelected(updated);
       load();
       onDataChange();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     } finally {
       setBusyId(null);
     }
@@ -118,7 +118,7 @@ export function RedistributionPage({
             </div>
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {milpResult.allocations.slice(0, 6).map((a: any, idx: number) => (
+            {milpResult.allocations?.slice(0, 6).map((a, idx) => (
               <div key={idx} className="rounded-lg border border-teal-200/70 bg-white px-3 py-2 text-xs">
                 <div className="flex items-center justify-between font-semibold text-slate-900">
                   <span>{a.source_code} → {a.destination_code}</span>

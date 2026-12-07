@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertOctagon, Clock, Download, ShieldAlert, ShieldCheck } from 'lucide-react';
-import { api } from '../api/client';
-import type { BatchExpiryItem, Facility } from '../types';
+import { api, getErrorMessage } from '../api/client';
+import type { BatchExpiryItem, ExpirySummary, Facility } from '../types';
 import { Badge, Button, Card, KpiCard, PageHeader, SearchInput } from '../components/ui';
 
 export function ExpiryPage({
@@ -13,7 +13,7 @@ export function ExpiryPage({
   onDataChange: () => void;
   refreshKey: number;
 }) {
-  const [summary, setSummary] = useState<any>(null);
+  const [summary, setSummary] = useState<ExpirySummary | null>(null);
   const [items, setItems] = useState<BatchExpiryItem[]>([]);
   const [facilityId, setFacilityId] = useState<number | null>(null);
   const [status, setStatus] = useState('All');
@@ -37,8 +37,8 @@ export function ExpiryPage({
       await api.toggleQuarantine(batchId);
       load();
       onDataChange();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     }
   };
 
