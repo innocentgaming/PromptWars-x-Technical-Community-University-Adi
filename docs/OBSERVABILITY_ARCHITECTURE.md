@@ -6,3 +6,6 @@
   - `GET /api/metrics/prometheus` (`text/plain`): Prometheus counters (`medistock_http_requests_total`, `medistock_http_4xx_total`, `medistock_http_5xx_total`, `medistock_rate_limited_429_total`, `medistock_cache_hits_total`, `medistock_cache_misses_total`) with bounded labels.
 - **Alerting Thresholds (Recommended):** Alert on `5xx > 1%` over 5m, `/api/ready != 200` for >30s, `rate_limited_429` spike, or `cache_backend != redis` in multi-worker production.
 - **OpenTelemetry:** `opentelemetry-api` is installed in the backend venv; full OTLP span exporter wiring is deferred to target APM deployment.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
