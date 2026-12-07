@@ -15,7 +15,8 @@ import type {
   WhatIfResponse,
 } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const RAW_API_URL = import.meta.env.VITE_API_URL || '';
+const API_BASE = RAW_API_URL && !RAW_API_URL.startsWith('http') ? `https://${RAW_API_URL}` : RAW_API_URL;
 
 let activeToken: string | null =
   typeof window !== 'undefined' ? window.localStorage.getItem('medistock_token') : null;
