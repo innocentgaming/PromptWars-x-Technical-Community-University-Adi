@@ -10,3 +10,6 @@ For model benchmark metrics, see also [ML_VALIDATION_REPORT.md](ML_VALIDATION_RE
 ## 5-Agent Orchestration, RAG & Guardrails
 - **Agent Isolation:** `CentralAIOrchestrator` isolates failures per agent and reports `Degraded` status when an agent fails (`test_agent_failure_isolation_request_id_and_db_check_constraint`).
 - **RAG & Prompt-Injection Resistance:** `rag_query_docs` grounds responses in repository documentation; `test_adversarial_sql_injection_and_rag_prompt_injection` and `test_gemini_grounded_synthesis_and_fallback` verify deterministic fallback when `GEMINI_API_KEY` is absent or external LLM fails. AI cannot invent stock or auto-approve transfers.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
