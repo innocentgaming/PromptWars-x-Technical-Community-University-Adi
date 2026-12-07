@@ -9,6 +9,7 @@ import {
   Pill,
   Play,
   ShieldAlert,
+  Sparkles,
   TrendingDown,
 } from 'lucide-react';
 import {
@@ -94,6 +95,45 @@ export function DashboardPage({
         </div>
       ) : (
         <>
+          {/* Executive Command Banner */}
+          <div className="rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-teal-950 p-5 text-white shadow-sm">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-teal-200">
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  FEFO + HiGHS MILP + 5-Agent Intelligence Active
+                </div>
+                <h2 className="text-base font-semibold text-white">
+                  Zero-Stockout &amp; Expiry Waste Prevention Command
+                </h2>
+                <p className="text-xs text-slate-300">
+                  Monitoring {kpis.total_facilities} healthcare facilities, {kpis.total_medicines} essential medicines, and {kpis.near_expiry_batches} near-expiry batches with real-time safety-stock protection.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="teal" size="sm" onClick={() => onNavigate('inventory')}>
+                  <Package className="h-3.5 w-3.5" aria-hidden="true" /> Inspect Inventory
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-slate-700 bg-slate-800 text-white hover:bg-slate-700"
+                  onClick={() => onNavigate('expiry')}
+                >
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Expiry Radar
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-slate-700 bg-slate-800 text-white hover:bg-slate-700"
+                  onClick={() => onNavigate('decision-ai')}
+                >
+                  <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" /> AI Decision Briefs
+                </Button>
+              </div>
+            </div>
+          </div>
+
           {/* 9 Core Executive KPIs */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <KpiCard
