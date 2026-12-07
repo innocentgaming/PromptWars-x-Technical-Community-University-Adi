@@ -6,3 +6,6 @@
 - **Integrity & Concurrency:** `CheckConstraint`s (`current_stock >= 0`, `safety_stock >= 0`, `quantity > 0`), unique constraints (`uq_facility_medicine`, `uq_forecast_fac_med`), UTC-aware timestamps (`DateTime(timezone=True)`), and atomic conditional `UPDATE ... WHERE approval_status = 'Pending'` + `_approval_lock`.
 - **Verified:** Alembic `upgrade head -> downgrade base -> upgrade head` (`bd584e1228cd`) on clean SQLite; 4-thread duplicate approval test (`test_concurrent_duplicate_approvals_only_one_succeeds`).
 - **Blocked:** Live PostgreSQL container execution (`psql`/`docker` unavailable on host).
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
