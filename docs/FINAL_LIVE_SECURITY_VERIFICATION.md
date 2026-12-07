@@ -9,3 +9,6 @@
 - `npm audit --json`: `0` vulnerabilities across `247` dependencies (`49` prod, `198` dev).
 - `tests/test_security.py`: `6/6` passed (HS256 JWT signature/expiry/iss/aud, RBAC, cross-facility isolation, privilege escalation rejection, rate-limit `429` + security headers, simulation reset guards).
 - Atomic Redis Lua sliding-window rate limiter (`rate_limit.py`) & outage fallback (`_FailingRedis` -> memory) verified via `test_cache_and_infrastructure.py`; atomic SQL conditional redistribution approval (`redistribution.py`) verified via 4-thread concurrency test.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
