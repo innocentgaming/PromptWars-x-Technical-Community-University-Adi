@@ -1,0 +1,12 @@
+.env
+backend/.env
+*.db
+backend/.venv/
+**/__pycache__/
+.pytest_cache/
+backend/.pytest_cache/
+.coverage
+backend/.coverage
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
