@@ -1,9 +1,3 @@
-databases:
-  - name: medistock-db
-    databaseName: medistock
-    user: medistock_app
-    plan: free
-
 services:
   - type: web
     name: medistock-api
@@ -20,14 +14,12 @@ services:
         value: production
       - key: LOG_FORMAT
         value: json
+      - key: DATABASE_URL
+        value: sqlite:///./medistock.db
       - key: ENABLE_DEMO_RESET
         value: "false"
       - key: JWT_SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL
-        fromDatabase:
-          name: medistock-db
-          property: connectionString
       - key: CORS_ORIGINS
         value: https://medistock-web.onrender.com,http://localhost:5173
       - key: GEMINI_API_KEY
