@@ -15,8 +15,22 @@ import type {
   WhatIfResponse,
 } from '../types';
 
-const RAW_API_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
-const API_BASE = RAW_API_URL && !RAW_API_URL.startsWith('http') ? `https://${RAW_API_URL}` : RAW_API_URL;
+export function normalizeApiBase(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const url = new URL(withScheme);
+    if (!url.hostname.includes('.') && url.hostname !== 'localhost') {
+      url.hostname = `${url.hostname}.onrender.com`;
+    }
+    return url.toString().replace(/\/+$/, '');
+  } catch {
+    return withScheme;
+  }
+}
+
+const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL || '');
 
 let activeToken: string | null =
   typeof window !== 'undefined' ? window.localStorage.getItem('medistock_token') : null;

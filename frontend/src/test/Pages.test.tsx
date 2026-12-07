@@ -26,6 +26,7 @@ import { RedistributionPage } from '../pages/RedistributionPage';
 import { WhatIfPage } from '../pages/WhatIfPage';
 import { LiveSimulationModal } from '../components/LiveSimulationModal';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { normalizeApiBase } from '../api/client';
 
 class ResizeObserverMock {
   observe() {}
@@ -761,5 +762,13 @@ describe('Secondary Pages Integration', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Forbidden for Viewer');
+  });
+
+  it('normalizeApiBase resolves bare Render service names, hosts, and trailing slashes', () => {
+    expect(normalizeApiBase('medistock-api-sb2p')).toBe('https://medistock-api-sb2p.onrender.com');
+    expect(normalizeApiBase('medistock-api-sb2p.onrender.com/')).toBe('https://medistock-api-sb2p.onrender.com');
+    expect(normalizeApiBase('https://medistock-api-sb2p.onrender.com///')).toBe('https://medistock-api-sb2p.onrender.com');
+    expect(normalizeApiBase('http://localhost:8000/')).toBe('http://localhost:8000');
+    expect(normalizeApiBase('')).toBe('');
   });
 });
