@@ -13,3 +13,6 @@
   - `50` clients: `0/50` errors (`p50=318.94ms`, `82.8 req/s`)
   - `100` clients: `0/100` errors (`p50=351.47ms`, `p95=408.74ms`, `p99=430.21ms`, `84.3 req/s`)
 - **Frontend Production Bundle:** `57.03 kB` (`17.64 kB` gzip) initial entry JS (`vite build` `2.50s`).
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
