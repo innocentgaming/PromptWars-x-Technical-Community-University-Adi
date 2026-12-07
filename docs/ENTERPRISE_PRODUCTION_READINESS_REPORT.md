@@ -27,3 +27,6 @@ MediStock AI has been hardened from a high-scoring hackathon prototype into an e
 
 ## 16. Production Go-Live Recommendation
 **CONDITIONAL GO (STAGING-READY / PENDING INFRASTRUCTURE & AT SIGN-OFF):** Application code, security controls, healthcare invariants, observability, and automated tests meet enterprise production standards. Before public production go-live: (1) execute `docker compose -f docker-compose.prod.yml up --build` and run smoke/DB-failover/Redis-failover checks on a Docker/PostgreSQL/Redis host, and (2) complete a manual NVDA/JAWS screen-reader sign-off.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
