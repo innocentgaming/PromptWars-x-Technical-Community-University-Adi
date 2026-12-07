@@ -9,3 +9,6 @@
 | Medium | Observability (`main.py`) | Plain text logging only; no Prometheus scrape endpoint. | Added `_JsonLogFormatter` (`LOG_FORMAT=json` / production) and `GET /api/metrics/prometheus`. |
 | Medium | CI/CD Gates (`.github/workflows/ci.yml`) | Missing `ruff`, `pip-audit`, `npm audit`, `oxlint`, and Alembic downgrade checks. | Added full lint, security audit, and `upgrade/downgrade/upgrade` gates with `contents: read`. |
 | Medium | Frontend Resilience (`ErrorBoundary.tsx`, `client.ts`) | Missing React render `ErrorBoundary` and `fetch` timeout / 401 token cleanup. | Added `ErrorBoundary` + 20s `AbortController` timeout + 401 token clear. |
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
