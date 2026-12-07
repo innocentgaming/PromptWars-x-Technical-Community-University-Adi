@@ -1,0 +1,91 @@
+name: MediStock AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install backend dependencies & security tools
+        run: pip install -r backend/requirements.txt ruff pip-audit
+      - name: Lint with Ruff
+        run: ruff check backend/app backend/main.py backend/tests
+      - name: Audit Python dependencies
+        run: pip-audit -r backend/requirements.txt
+      - name: Verify Alembic migrations (upgrade & downgrade)
+        run: |
+          cd backend
+          DATABASE_URL="sqlite:///./ci_mig.db" alembic upgrade head
+          DATABASE_URL="sqlite:///./ci_mig.db" alembic downgrade base
+          DATABASE_URL="sqlite:///./ci_mig.db" alembic upgrade head
+          rm -f ci_mig.db
+      - name: Run pytest with coverage
+        run: cd backend && pytest --cov=app --cov-report=term-missing -v
+
+  live-postgres-redis-ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: medistock_test
+          POSTGRES_USER: medistock_app
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install backend + PostgreSQL driver
+        run: pip install -r backend/requirements.txt "psycopg[binary]"
+      - name: Run Alembic migrations & live PostgreSQL + Redis tests
+        env:
+          DATABASE_URL: postgresql+psycopg://medistock_app:ci_test_password@localhost:5432/medistock_test
+          REDIS_URL: redis://localhost:6379/0
+        run: |
+          cd backend
+          alembic upgrade head
+          pytest tests/test_security.py tests/test_cache_and_infrastructure.py tests/test_disaster_recovery.py -v
+
+  frontend-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install, audit, lint, test & build frontend
+        run: |
+          cd frontend
+          npm ci
+          npm audit --audit-level=high
+          npm run lint
+          npx vitest run --coverage --file-parallelism=false
+          npm run build
