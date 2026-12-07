@@ -9,3 +9,6 @@ For remediation history, see also [ACCESSIBILITY_REPORT.md](ACCESSIBILITY_REPORT
 
 ## Manual Assistive Technology Verification (`NOT EXECUTED`)
 - Live NVDA/JAWS screen-reader audio walkthrough was **not executed** (`nvda: NOT_FOUND` on this Windows host). Automated `axe-core` passes do not substitute for manual screen-reader audio verification.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
