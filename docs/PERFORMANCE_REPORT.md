@@ -28,3 +28,6 @@
 - **Initial Entry JS:** `55.91 kB` (`17.22 kB` gzip) — down from `999.94 kB` (`289.62 kB` gzip), a **94.4% reduction**.
 - **Per-Page Lazy Chunks:** `2.76 kB` (`AlertsPage`) to `11.25 kB` (`DashboardPage`), `LiveSimulationModal` `10.25 kB`.
 - **Vendor Chunks:** `vendor-icons` `24.10 kB`, `vendor-motion` `147.04 kB`, `vendor-react` `210.02 kB`, `vendor-recharts` `478.15 kB`.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
