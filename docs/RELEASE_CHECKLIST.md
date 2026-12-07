@@ -6,3 +6,6 @@
 - [ ] `alembic upgrade head` executed and verified.
 - [ ] `/api/health`, `/api/ready` (`cache_backend: redis`), and `/api/metrics/prometheus` returning `200`.
 - [ ] Smoke tests passed; monitoring & error-rate alerts active.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
