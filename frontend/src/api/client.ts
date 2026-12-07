@@ -1,0 +1,215 @@
+import type {
+  AlertItem,
+  BatchExpiryItem,
+  DashboardData,
+  DecisionBrief,
+  DigitalTwinData,
+  Facility,
+  ForecastItem,
+  InventoryItem,
+  OrchestrationResponse,
+  ProcurementRecommendation,
+  PurchaseOrder,
+  RedistributionProposal,
+  UserContext,
+  WhatIfResponse,
+} from '../types';
+
+const API_BASE = import.meta.env.VITE_API_URL || '';
+
+let activeToken: string | null =
+  typeof window !== 'undefined' ? window.localStorage.getItem('medistock_token') : null;
+
+export function setAuthToken(token: string | null) {
+  activeToken = token;
+  if (typeof window !== 'undefined') {
+    if (token) window.localStorage.setItem('medistock_token', token);
+    else window.localStorage.removeItem('medistock_token');
+  }
+}
+
+export function getAuthToken(): string | null {
+  return activeToken;
+}
+
+let activeUser: UserContext = {
+  username: 'admin',
+  role: 'Admin',
+  facilityId: null,
+};
+
+export function setApiUserContext(user: UserContext) {
+  activeUser = user;
+}
+
+export function getApiUserContext(): UserContext {
+  return activeUser;
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {}),
+    ...(options.headers as Record<string, string> | undefined),
+  };
+
+  const controller = new AbortController();
+  const timeoutId = typeof window !== 'undefined' ? window.setTimeout(() => controller.abort(), 20000) : null;
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+      signal: options.signal ?? controller.signal,
+    });
+  } finally {
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
+  }
+
+  if (!res.ok) {
+    if (res.status === 401 && activeToken && !path.includes('/api/auth/login')) {
+      setAuthToken(null);
+    }
+    let detail = `Request failed (${res.status})`;
+    try {
+      const err = await res.json();
+      if (err?.detail) detail = err.detail;
+    } catch {
+      // ignore non-json error body
+    }
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
+export const api = {
+  login: async (username: string, password: string) => {
+    const res = await request<{ access_token: string; token_type: string; user: any }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+    setAuthToken(res.access_token);
+    return res;
+  },
+  getMe: () => request<any>('/api/auth/me'),
+
+  getDashboard: (facilityId?: number | null) =>
+    request<DashboardData>(`/api/dashboard${facilityId ? `?facility_id=${facilityId}` : ''}`),
+
+  getFacilities: (search?: string, region?: string) => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (region && region !== 'All') params.set('region', region);
+    const qs = params.toString();
+    return request<Facility[]>(`/api/facilities${qs ? `?${qs}` : ''}`);
+  },
+  createFacility: (payload: any) =>
+    request<Facility>('/api/facilities', { method: 'POST', body: JSON.stringify(payload) }),
+
+  getMedicines: () => request<any[]>('/api/medicines'),
+  getInventory: (params: { facilityId?: number | null; category?: string; risk?: string; search?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.facilityId) qs.set('facility_id', String(params.facilityId));
+    if (params.category && params.category !== 'All') qs.set('category', params.category);
+    if (params.risk && params.risk !== 'All') qs.set('risk_level', params.risk);
+    if (params.search) qs.set('search', params.search);
+    const s = qs.toString();
+    return request<InventoryItem[]>(`/api/inventory${s ? `?${s}` : ''}`);
+  },
+  updateInventory: (id: number, payload: { current_stock: number; safety_stock?: number; incoming_order_qty?: number }) =>
+    request<InventoryItem>(`/api/inventory/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+
+  getForecasts: (params: { facilityId?: number | null; risk?: string; search?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.facilityId) qs.set('facility_id', String(params.facilityId));
+    if (params.risk && params.risk !== 'All') qs.set('risk_level', params.risk);
+    if (params.search) qs.set('search', params.search);
+    const s = qs.toString();
+    return request<ForecastItem[]>(`/api/forecasts${s ? `?${s}` : ''}`);
+  },
+  getForecastDetail: (facilityId: number, medicineId: number) =>
+    request<ForecastItem>(`/api/forecasts/${facilityId}/${medicineId}`),
+  refreshForecasts: () => request<{ refreshed_count: number }>('/api/forecasts/refresh', { method: 'POST' }),
+
+  getExpiry: (params: { facilityId?: number | null; status?: string; search?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.facilityId) qs.set('facility_id', String(params.facilityId));
+    if (params.status && params.status !== 'All') qs.set('status_filter', params.status);
+    if (params.search) qs.set('search', params.search);
+    const s = qs.toString();
+    return request<{ summary: any; items: BatchExpiryItem[] }>(`/api/expiry${s ? `?${s}` : ''}`);
+  },
+  toggleQuarantine: (batchId: number) =>
+    request<{ id: number; batch_number: string; is_quarantined: boolean }>(`/api/expiry/${batchId}/quarantine`, {
+      method: 'POST',
+    }),
+
+  getProposals: (statusFilter?: string) =>
+    request<RedistributionProposal[]>(
+      `/api/redistribution/proposals${statusFilter && statusFilter !== 'All' ? `?status_filter=${statusFilter}` : ''}`
+    ),
+  generateProposals: () => request<{ generated_count: number }>('/api/redistribution/generate', { method: 'POST' }),
+  approveProposal: (id: number) =>
+    request<RedistributionProposal>(`/api/redistribution/proposals/${id}/approve`, { method: 'POST' }),
+  rejectProposal: (id: number, notes?: string) =>
+    request<RedistributionProposal>(`/api/redistribution/proposals/${id}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ notes }),
+    }),
+  getTransfers: () => request<any[]>('/api/redistribution/transfers'),
+
+  getProcurementRecs: (facilityId?: number | null) =>
+    request<ProcurementRecommendation[]>(
+      `/api/procurement/recommendations${facilityId ? `?facility_id=${facilityId}` : ''}`
+    ),
+  getPurchaseOrders: () => request<PurchaseOrder[]>('/api/procurement/orders'),
+  createPurchaseOrder: (payload: { facility_id: number; medicine_id: number; quantity: number; priority: string; notes?: string }) =>
+    request<PurchaseOrder>('/api/procurement/orders', { method: 'POST', body: JSON.stringify(payload) }),
+
+  getDecisionBriefs: () => request<DecisionBrief[]>('/api/ai/briefs'),
+  askAI: (question: string) =>
+    request<{ question: string; answer: string; supporting_facts: string[]; recommended_actions: string[]; engine: string }>(
+      '/api/ai/ask',
+      { method: 'POST', body: JSON.stringify({ question }) }
+    ),
+
+  getAlerts: (params: { severity?: string; alertType?: string; includeResolved?: boolean } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.severity && params.severity !== 'All') qs.set('severity', params.severity);
+    if (params.alertType && params.alertType !== 'All') qs.set('alert_type', params.alertType);
+    if (params.includeResolved) qs.set('include_resolved', 'true');
+    const s = qs.toString();
+    return request<AlertItem[]>(`/api/alerts${s ? `?${s}` : ''}`);
+  },
+  resolveAlert: (id: number) => request<{ id: number; is_resolved: boolean }>(`/api/alerts/${id}/resolve`, { method: 'POST' }),
+
+  getReports: (facilityId?: number | null) =>
+    request<any>(`/api/reports/analytics${facilityId ? `?facility_id=${facilityId}` : ''}`),
+
+  getSettings: () => request<any>('/api/settings'),
+  updateThresholds: (payload: any) =>
+    request<any>('/api/settings/thresholds', { method: 'PUT', body: JSON.stringify(payload) }),
+
+  getSimulationState: () => request<any>('/api/simulation/state'),
+  executeSimulationTransfer: () => request<any>('/api/simulation/execute', { method: 'POST' }),
+  resetSimulation: () =>
+    request<any>('/api/simulation/reset', {
+      method: 'POST',
+      body: JSON.stringify({ confirm: 'RESET_SIMULATION' }),
+    }),
+
+  getAnomalies: (facilityId?: number | null) =>
+    request<any[]>(`/api/anomalies${facilityId ? `?facility_id=${facilityId}` : ''}`),
+  runLpOptimizer: () => request<any>('/api/optimizer/solve'),
+  orchestrateAgents: () => request<OrchestrationResponse>('/api/agents/orchestrate'),
+  ragAsk: (question: string) =>
+    request<any>('/api/ai/rag', { method: 'POST', body: JSON.stringify({ question }) }),
+  getDigitalTwin: () => request<DigitalTwinData>('/api/digital-twin'),
+  runWhatIf: (payload: {
+    scenario_type: string;
+    demand_increase_pct?: number;
+    supplier_delay_days?: number;
+    blocked_facility_id?: number;
+  }) =>
+    request<WhatIfResponse>('/api/what-if/run', { method: 'POST', body: JSON.stringify(payload) }),
+};
