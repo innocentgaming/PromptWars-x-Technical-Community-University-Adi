@@ -10,3 +10,6 @@
   2. Navigate with `Tab` / `Enter` through Sign-In modal (verify `role="dialog"`, `aria-invalid`, error announcement, `Escape` focus restoration).
   3. Step through all 13 routes (`H` for headings, `D` for landmarks, `T` for tables, `Up/Down` through `sr-only` chart summaries and Live Simulation steps).
   4. Record NVDA version, OS, browser, issues found, and retest results.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
