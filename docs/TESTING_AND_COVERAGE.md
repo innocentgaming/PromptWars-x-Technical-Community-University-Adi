@@ -11,3 +11,6 @@ For per-module line breakdown, see also [TESTING_REPORT.md](TESTING_REPORT.md).
   - `M2_expired_batch_guard` (`src_batch.is_quarantined or src_batch.expiry_date <= ref_date`): **KILLED** (`rc=1`).
   - `M3_double_approval_guard`: Python pre-check survived only because the second-layer atomic SQL conditional update (`RedistributionProposal.approval_status == "Pending"`) still blocked the double approval — confirming defense-in-depth.
 - **Live Container Tests (`BLOCKED`):** Live external Redis & PostgreSQL container tests are `BLOCKED` (`docker`, `redis-server`, `psql` not installed on host).
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
