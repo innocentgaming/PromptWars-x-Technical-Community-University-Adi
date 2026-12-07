@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertOctagon, Clock, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { AlertOctagon, Clock, Download, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { api } from '../api/client';
 import type { BatchExpiryItem, Facility } from '../types';
 import { Badge, Button, Card, KpiCard, PageHeader, SearchInput } from '../components/ui';
@@ -42,11 +42,47 @@ export function ExpiryPage({
     }
   };
 
+  const within90dCount = items.filter((b) => b.days_to_expiry >= 0 && b.days_to_expiry <= 90).length;
+
+  const exportExpiryCsv = () => {
+    const header = ['Batch Number', 'Medicine', 'Facility', 'Location', 'Expiry Date', 'Days To Expiry', 'Quantity', 'At-Risk Qty', 'Status', 'Quarantined'];
+    const rows = items.map((b) => [
+      b.batch_number,
+      b.medicine_name,
+      b.facility_name,
+      b.storage_location,
+      b.expiry_date,
+      b.days_to_expiry,
+      b.quantity,
+      b.at_risk_quantity,
+      b.expiry_status,
+      b.is_quarantined ? 'Yes' : 'No',
+    ]);
+    const csv = [header, ...rows]
+      .map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'medistock-expiry-batches.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Medicine Expiry & FEFO Intelligence"
-        subtitle="Track batch shelf life (7d/30d/60d/expired), enforce First-Expiry-First-Out, and quarantine expired stock"
+        subtitle="Track batch shelf life (7d/30d/60d/90d/expired), enforce First-Expiry-First-Out, and quarantine expired stock"
+        actions={
+          <>
+            <Badge variant="Within 60 Days">90-Day Radar: {within90dCount} batches</Badge>
+            <Button variant="outline" size="sm" onClick={exportExpiryCsv}>
+              <Download className="h-3.5 w-3.5" aria-hidden="true" /> Export CSV
+            </Button>
+          </>
+        }
       />
 
       {error && (
