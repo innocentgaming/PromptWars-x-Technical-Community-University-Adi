@@ -18,3 +18,6 @@
   - `pip-audit -r backend/requirements.txt`: **No known vulnerabilities found**.
   - `cd frontend; npm audit --json`: **0 vulnerabilities** (`info: 0, low: 0, moderate: 0, high: 0, critical: 0`) across `247` dependencies (`49` prod, `198` dev).
 - **Live External Infrastructure (`BLOCKED`):** Live external Redis & PostgreSQL container testing is `BLOCKED` (`docker`, `redis-server`, and `psql` are not installed on this Windows host); Redis Lua rate limiting and outage fallback were verified in-process via `_FakeRedis` / `_FailingRedis`.
+
+---
+*Verified: 2026-12-07 | MediStock AI Engineering Audit*
