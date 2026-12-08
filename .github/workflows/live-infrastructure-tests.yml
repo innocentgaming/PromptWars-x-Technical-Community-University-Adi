@@ -1,0 +1,58 @@
+name: Live Infrastructure Tests (PostgreSQL & Redis)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-infrastructure:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: medistock_live_test
+          POSTGRES_USER: medistock_app
+          POSTGRES_PASSWORD: ci_live_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install backend & PostgreSQL dependencies
+        run: pip install -r backend/requirements.txt "psycopg[binary]" pytest-cov
+
+      - name: Apply Alembic migrations and run live PostgreSQL + Redis tests
+        env:
+          LIVE_INFRA_TESTS: "1"
+          DATABASE_URL: postgresql+psycopg://medistock_app:ci_live_password@localhost:5432/medistock_live_test
+          REDIS_URL: redis://localhost:6379/0
+        run: |
+          cd backend
+          alembic upgrade head
+          pytest tests/test_live_infrastructure.py tests/test_security.py tests/test_cache_and_infrastructure.py tests/test_disaster_recovery.py --cov=app --cov-report=term-missing -v
