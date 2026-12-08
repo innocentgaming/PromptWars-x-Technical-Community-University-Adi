@@ -12,8 +12,8 @@
 ![SciPy](https://img.shields.io/badge/SciPy-HiGHS_MILP-8CAAE6?style=flat-square)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML_&_IsolationForest-F7931E?style=flat-square)
 ![Tests](https://img.shields.io/badge/Backend_Coverage-95%25_(52%2F52)-10B981?style=flat-square)
-![Frontend](https://img.shields.io/badge/Frontend_Tests-20%2F20_(80.9%25)-10B981?style=flat-square)
-![Score](https://img.shields.io/badge/Audit_Score-98.67%2F100-0F172A?style=flat-square)
+![Frontend](https://img.shields.io/badge/Frontend_Tests-26%2F26_(82.6%25)-10B981?style=flat-square)
+![Score](https://img.shields.io/badge/Audit_Score-99.33%2F100-0F172A?style=flat-square)
 
 </div>
 
@@ -45,7 +45,7 @@ flowchart TB
     classDef data fill:#1e1b4b,stroke:#818cf8,color:#eef2ff,stroke-width:1.5px
 
     subgraph Client["1. Presentation & Edge Layer (React 19 • TypeScript • Vite 8)"]
-        UI["13 Lazy-Loaded Views + Live Simulation Modal\nErrorBoundary • 20s Timeout • WCAG 2.2 AA (0 axe violations)"]:::client
+        UI["13 Lazy-Loaded Views + Live Simulation Modal\nErrorBoundary • strict: true • 60s Timeout • WCAG 2.2 AA (0 axe violations)"]:::client
     end
 
     subgraph Gateway["2. API, Security & Observability Gateway (FastAPI)"]

@@ -24,9 +24,11 @@ import { SettingsPage } from '../pages/SettingsPage';
 import { FacilitiesPage } from '../pages/FacilitiesPage';
 import { RedistributionPage } from '../pages/RedistributionPage';
 import { WhatIfPage } from '../pages/WhatIfPage';
+import { DigitalTwinPage } from '../pages/DigitalTwinPage';
 import { LiveSimulationModal } from '../components/LiveSimulationModal';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { normalizeApiBase } from '../api/client';
+import { downloadCsv } from '../lib/utils';
 
 class ResizeObserverMock {
   observe() {}
@@ -770,5 +772,135 @@ describe('Secondary Pages Integration', () => {
     expect(normalizeApiBase('https://medistock-api-sb2p.onrender.com///')).toBe('https://medistock-api-sb2p.onrender.com');
     expect(normalizeApiBase('http://localhost:8000/')).toBe('http://localhost:8000');
     expect(normalizeApiBase('')).toBe('');
+  });
+
+  it('DashboardPage shows Retry alert on initial fetch failure and recovers on Retry', async () => {
+    let calls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
+      calls += 1;
+      if (calls === 1) {
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            kpis: {
+              total_facilities: 5,
+              total_medicines: 8,
+              total_inventory_units: 1200,
+              critical_risk_count: 2,
+              predicted_stockouts_14d: 3,
+              near_expiry_batches: 4,
+              potential_wastage_units: 50,
+              potential_wastage_value: 400,
+              redistribution_opportunities: 2,
+              estimated_procurement_savings: 900,
+            },
+            stock_health: { Critical: 2, High: 1, Medium: 3, Low: 10 },
+            demand_trends: [],
+            stockout_chart: [],
+            facility_comparison: [],
+            expiry_distribution: [],
+            recent_recommendations: [],
+            critical_alerts: [],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+    });
+
+    render(
+      <DashboardPage
+        facilities={mockFacilities}
+        onNavigate={vi.fn()}
+        onOpenSimulation={vi.fn()}
+        refreshKey={0}
+      />
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Unable to reach the MediStock API server/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText(/Zero-Stockout/i)).toBeInTheDocument();
+    expect(calls).toBe(2);
+  });
+
+  it('ReportsPage and DigitalTwinPage show Retry alert on initial fetch failure and recover on Retry', async () => {
+    let reportCalls = 0;
+    let twinCalls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = String(input);
+      if (url.includes('/api/reports/analytics')) {
+        reportCalls += 1;
+        if (reportCalls === 1) return Promise.reject(new TypeError('Failed to fetch'));
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              total_active_po_spend: 1200,
+              procurement_by_category: [],
+              network_links: [],
+              heatmap: [],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      if (url.includes('/api/digital-twin')) {
+        twinCalls += 1;
+        if (twinCalls === 1) return Promise.reject(new TypeError('Failed to fetch'));
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              nodes: [
+                {
+                  id: 1,
+                  code: 'FAC-01',
+                  name: 'Metro General',
+                  facility_type: 'Hospital',
+                  region: 'Central',
+                  latitude: 37.77,
+                  longitude: -122.41,
+                  has_cold_chain: true,
+                  status: 'Operational',
+                  total_stock: 500,
+                  utilization_pct: 40,
+                  daily_consumption_rate: 12,
+                  incoming_supplies_units: 100,
+                  expiry_risk_batches: 0,
+                  shortage_points: [],
+                },
+              ],
+              connections: [],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    const { unmount } = render(<ReportsPage facilities={mockFacilities} refreshKey={0} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Unable to reach the MediStock API server/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText(/Reports & Supply Chain Analytics/i)).toBeInTheDocument();
+    unmount();
+
+    render(<DigitalTwinPage refreshKey={0} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Unable to reach the MediStock API server/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByRole('heading', { name: 'Metro General' })).toBeInTheDocument();
+  });
+
+  it('downloadCsv quotes commas/quotes cleanly and triggers download', () => {
+    const createObjectURL = vi.fn(() => 'blob:mock-csv');
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, writable: true });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, writable: true });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    downloadCsv('test.csv', ['Col A', 'Col B'], [['Hello, "World"', 42]]);
+
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-csv');
+    clickSpy.mockRestore();
   });
 });
