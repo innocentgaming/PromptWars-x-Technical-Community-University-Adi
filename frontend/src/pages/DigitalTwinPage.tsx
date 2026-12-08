@@ -1,24 +1,49 @@
 import { useEffect, useState } from 'react';
 import { Activity, ArrowRight, Network, Snowflake, Truck } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getErrorMessage } from '../api/client';
 import type { DigitalTwinData } from '../types';
-import { Badge, Card, PageHeader } from '../components/ui';
+import { Badge, Button, Card, PageHeader } from '../components/ui';
 
 export function DigitalTwinPage({ refreshKey }: { refreshKey: number }) {
   const [twin, setTwin] = useState<DigitalTwinData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     let active = true;
     api
       .getDigitalTwin()
       .then((res) => {
-        if (active) setTwin(res);
+        if (active) {
+          setLoadError(null);
+          setTwin(res);
+        }
       })
-      .catch(() => {});
+      .catch((err: unknown) => {
+        if (active) setLoadError(getErrorMessage(err, 'Unable to load Digital Twin.'));
+      });
     return () => {
       active = false;
     };
-  }, [refreshKey]);
+  }, [refreshKey, retryTick]);
+
+  if (loadError && !twin) {
+    return (
+      <Card className="p-8 text-center space-y-3">
+        <p role="alert" className="text-sm font-medium text-rose-700">{loadError}</p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setLoadError(null);
+            setRetryTick((t) => t + 1);
+          }}
+        >
+          Retry
+        </Button>
+      </Card>
+    );
+  }
 
   if (!twin) {
     return <div className="py-12 text-center text-sm text-slate-500">Loading Healthcare Digital Twin...</div>;

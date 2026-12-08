@@ -9,9 +9,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { api } from '../api/client';
+import { api, getErrorMessage } from '../api/client';
 import type { Facility, ReportsAnalyticsData } from '../types';
-import { Badge, Card, PageHeader } from '../components/ui';
+import { Badge, Button, Card, PageHeader } from '../components/ui';
 
 export function ReportsPage({
   facilities,
@@ -22,19 +22,44 @@ export function ReportsPage({
 }) {
   const [facilityId, setFacilityId] = useState<number | null>(null);
   const [data, setData] = useState<ReportsAnalyticsData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     let active = true;
     api
       .getReports(facilityId)
       .then((res) => {
-        if (active) setData(res);
+        if (active) {
+          setLoadError(null);
+          setData(res);
+        }
       })
-      .catch(() => {});
+      .catch((err: unknown) => {
+        if (active) setLoadError(getErrorMessage(err, 'Unable to load analytics.'));
+      });
     return () => {
       active = false;
     };
-  }, [facilityId, refreshKey]);
+  }, [facilityId, refreshKey, retryTick]);
+
+  if (loadError && !data) {
+    return (
+      <Card className="p-8 text-center space-y-3">
+        <p role="alert" className="text-sm font-medium text-rose-700">{loadError}</p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setLoadError(null);
+            setRetryTick((t) => t + 1);
+          }}
+        >
+          Retry
+        </Button>
+      </Card>
+    );
+  }
 
   if (!data) {
     return <div className="py-12 text-center text-sm text-slate-500">Loading analytics...</div>;

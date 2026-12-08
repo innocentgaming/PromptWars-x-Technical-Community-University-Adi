@@ -26,7 +26,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { api } from '../api/client';
+import { api, getErrorMessage } from '../api/client';
 import type { DashboardData, Facility, PageId } from '../types';
 import { Badge, Button, Card, KpiCard, PageHeader } from '../components/ui';
 
@@ -45,19 +45,26 @@ export function DashboardPage({
 }) {
   const [facilityId, setFacilityId] = useState<number | null>(null);
   const [data, setData] = useState<DashboardData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     let active = true;
     api
       .getDashboard(facilityId)
       .then((res) => {
-        if (active) setData(res);
+        if (active) {
+          setLoadError(null);
+          setData(res);
+        }
       })
-      .catch(() => {});
+      .catch((err: unknown) => {
+        if (active) setLoadError(getErrorMessage(err, 'Unable to load dashboard metrics.'));
+      });
     return () => {
       active = false;
     };
-  }, [facilityId, refreshKey]);
+  }, [facilityId, refreshKey, retryTick]);
 
   const kpis = data?.kpis;
 
@@ -88,7 +95,21 @@ export function DashboardPage({
         }
       />
 
-      {!data || !kpis ? (
+      {loadError && !data ? (
+        <Card className="p-8 text-center space-y-3">
+          <p role="alert" className="text-sm font-medium text-rose-700">{loadError}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setLoadError(null);
+              setRetryTick((t) => t + 1);
+            }}
+          >
+            Retry
+          </Button>
+        </Card>
+      ) : !data || !kpis ? (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-24 animate-pulse rounded-xl bg-slate-200/70" />
