@@ -3,6 +3,7 @@ import { AlertOctagon, Clock, Download, ShieldAlert, ShieldCheck } from 'lucide-
 import { api, getErrorMessage } from '../api/client';
 import type { BatchExpiryItem, ExpirySummary, Facility } from '../types';
 import { Badge, Button, Card, KpiCard, PageHeader, SearchInput } from '../components/ui';
+import { downloadCsv } from '../lib/utils';
 
 export function ExpiryPage({
   facilities,
@@ -45,29 +46,22 @@ export function ExpiryPage({
   const within90dCount = items.filter((b) => b.days_to_expiry >= 0 && b.days_to_expiry <= 90).length;
 
   const exportExpiryCsv = () => {
-    const header = ['Batch Number', 'Medicine', 'Facility', 'Location', 'Expiry Date', 'Days To Expiry', 'Quantity', 'At-Risk Qty', 'Status', 'Quarantined'];
-    const rows = items.map((b) => [
-      b.batch_number,
-      b.medicine_name,
-      b.facility_name,
-      b.storage_location,
-      b.expiry_date,
-      b.days_to_expiry,
-      b.quantity,
-      b.at_risk_quantity,
-      b.expiry_status,
-      b.is_quarantined ? 'Yes' : 'No',
-    ]);
-    const csv = [header, ...rows]
-      .map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'medistock-expiry-batches.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(
+      'medistock-expiry-batches.csv',
+      ['Batch Number', 'Medicine', 'Facility', 'Location', 'Expiry Date', 'Days To Expiry', 'Quantity', 'At-Risk Qty', 'Status', 'Quarantined'],
+      items.map((b) => [
+        b.batch_number,
+        b.medicine_name,
+        b.facility_name,
+        b.storage_location,
+        b.expiry_date,
+        b.days_to_expiry,
+        b.quantity,
+        b.at_risk_quantity,
+        b.expiry_status,
+        b.is_quarantined ? 'Yes' : 'No',
+      ])
+    );
   };
 
   return (

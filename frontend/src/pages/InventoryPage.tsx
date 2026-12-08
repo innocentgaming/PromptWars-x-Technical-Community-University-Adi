@@ -3,6 +3,7 @@ import { ArrowUpDown, Download, Edit3, Snowflake } from 'lucide-react';
 import { api, getErrorMessage } from '../api/client';
 import type { Facility, InventoryItem } from '../types';
 import { Badge, Button, Card, Modal, PageHeader, SearchInput } from '../components/ui';
+import { downloadCsv } from '../lib/utils';
 
 export function InventoryPage({
   facilities,
@@ -72,28 +73,21 @@ export function InventoryPage({
   };
 
   const exportCsv = () => {
-    const header = ['Facility Code', 'Facility Name', 'SKU', 'Medicine', 'Category', 'Current Stock', 'Safety Stock', 'Days Remaining', 'Risk Level'];
-    const rows = sorted.map((r) => [
-      r.facility_code,
-      r.facility_name,
-      r.medicine_sku,
-      r.medicine_name,
-      r.category,
-      r.current_stock,
-      r.safety_stock,
-      r.days_remaining ?? '',
-      r.risk_level ?? '',
-    ]);
-    const csv = [header, ...rows]
-      .map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'medistock-inventory.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(
+      'medistock-inventory.csv',
+      ['Facility Code', 'Facility Name', 'SKU', 'Medicine', 'Category', 'Current Stock', 'Safety Stock', 'Days Remaining', 'Risk Level'],
+      sorted.map((r) => [
+        r.facility_code,
+        r.facility_name,
+        r.medicine_sku,
+        r.medicine_name,
+        r.category,
+        r.current_stock,
+        r.safety_stock,
+        r.days_remaining,
+        r.risk_level,
+      ])
+    );
   };
 
   return (

@@ -48,9 +48,12 @@ export function DashboardPage({
 
   useEffect(() => {
     let active = true;
-    api.getDashboard(facilityId).then((res) => {
-      if (active) setData(res);
-    });
+    api
+      .getDashboard(facilityId)
+      .then((res) => {
+        if (active) setData(res);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };

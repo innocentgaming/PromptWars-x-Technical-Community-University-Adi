@@ -26,8 +26,22 @@ export function DecisionAIPage({
   const [asking, setAsking] = useState(false);
 
   useEffect(() => {
-    api.getDecisionBriefs().then(setBriefs);
-    api.orchestrateAgents().then(setOrchestration).catch(() => {});
+    let active = true;
+    api
+      .getDecisionBriefs()
+      .then((res) => {
+        if (active) setBriefs(res);
+      })
+      .catch(() => {});
+    api
+      .orchestrateAgents()
+      .then((res) => {
+        if (active) setOrchestration(res);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [refreshKey]);
 
   const ask = async (q: string) => {

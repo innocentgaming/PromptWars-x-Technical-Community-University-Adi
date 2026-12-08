@@ -8,7 +8,16 @@ export function DigitalTwinPage({ refreshKey }: { refreshKey: number }) {
   const [twin, setTwin] = useState<DigitalTwinData | null>(null);
 
   useEffect(() => {
-    api.getDigitalTwin().then(setTwin);
+    let active = true;
+    api
+      .getDigitalTwin()
+      .then((res) => {
+        if (active) setTwin(res);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [refreshKey]);
 
   if (!twin) {

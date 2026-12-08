@@ -24,7 +24,16 @@ export function ReportsPage({
   const [data, setData] = useState<ReportsAnalyticsData | null>(null);
 
   useEffect(() => {
-    api.getReports(facilityId).then(setData);
+    let active = true;
+    api
+      .getReports(facilityId)
+      .then((res) => {
+        if (active) setData(res);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [facilityId, refreshKey]);
 
   if (!data) {
