@@ -1,26 +1,29 @@
 @import "tailwindcss";
 
 :root {
+  --ms-deep-teal: #073B3A;
   --ms-teal: #087F75;
-  --ms-teal-dark: #075E59;
-  --ms-mint: #DDF5EE;
-  --ms-bg: #F7FAF9;
+  --ms-teal-dark: #073B3A;
+  --ms-mint: #16B8A6;
+  --ms-soft-mint: #E8F7F4;
+  --ms-bg: #F5F8FA;
   --ms-surface: #FFFFFF;
-  --ms-border: #DCE7E4;
+  --ms-border: #E2EBF0;
 
-  --ms-text-primary: #172B2A;
-  --ms-text-secondary: #657572;
-  --ms-text-muted: #94A3A0;
+  --ms-text-primary: #172B3A;
+  --ms-text-secondary: #526675;
+  --ms-text-muted: #7B8E9B;
 
   --ms-success: #16865D;
   --ms-warning: #D99A24;
   --ms-critical: #DC5353;
   --ms-info: #3B82C4;
+  --ms-ai-violet: #7C3AED;
 
   --ms-radius-card: 0.875rem;
-  --ms-shadow-card: 0 1px 2px rgba(23, 43, 42, 0.04), 0 4px 12px rgba(8, 127, 117, 0.03);
-  --ms-shadow-hover: 0 6px 18px rgba(8, 127, 117, 0.08);
-  --ms-transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --ms-shadow-card: 0 1px 2px rgba(23, 43, 58, 0.04), 0 4px 12px rgba(7, 59, 58, 0.03);
+  --ms-shadow-hover: 0 6px 18px rgba(8, 127, 117, 0.09);
+  --ms-transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {

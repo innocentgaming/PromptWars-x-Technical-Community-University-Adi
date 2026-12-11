@@ -31,7 +31,7 @@ import { api, getErrorMessage } from '../api/client';
 import type { DashboardData, Facility, PageId } from '../types';
 import { Badge, Button, Card, KpiCard, PageHeader } from '../components/ui';
 
-const EXPIRY_COLORS = ['#DC5353', '#D99A24', '#3B82C4', '#087F75', '#16865D'];
+const EXPIRY_COLORS = ['#DC5353', '#D99A24', '#3B82C4', '#7C3AED', '#16865D'];
 const CURRENT_DATE_LABEL = new Date().toLocaleDateString();
 
 export function DashboardPage({
@@ -130,7 +130,7 @@ export function DashboardPage({
       ) : (
         <>
           {/* Healthcare Supply Intelligence Command Hero */}
-          <div className="rounded-2xl border border-[#075E59]/30 bg-gradient-to-r from-[#075E59] via-[#087F75] to-[#0A6A62] p-5 text-white shadow-sm">
+          <div className="rounded-2xl border border-[#073B3A]/25 bg-gradient-to-r from-[#073B3A] via-[#085A56] to-[#087F75] p-5 text-white shadow-sm">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">

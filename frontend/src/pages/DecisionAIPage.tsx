@@ -67,21 +67,21 @@ export function DecisionAIPage({
         <Card className="p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <BrainCircuit className="h-4.5 w-4.5 text-teal-600" />
-              <h2 className="text-sm font-semibold text-slate-900">
+              <BrainCircuit className="h-4.5 w-4.5 text-violet-700" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-[#172B3A]">
                 {orchestration.orchestrator} — 5-Agent Coordination Trace
               </h2>
             </div>
-            <Badge variant="teal">{orchestration.execution_mode}</Badge>
+            <Badge variant="violet">{orchestration.execution_mode}</Badge>
           </div>
           <div className="grid gap-3 md:grid-cols-5">
             {orchestration.agent_traces.map((t) => (
-              <div key={t.agent} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
+              <div key={t.agent} className="rounded-xl border border-violet-200/70 bg-violet-50/35 p-3 text-xs">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-semibold text-slate-900">{t.agent}</span>
+                  <span className="font-semibold text-[#172B3A]">{t.agent}</span>
                   <Badge variant="Approved">{t.status}</Badge>
                 </div>
-                <div className="mt-0.5 text-[11px] font-medium text-teal-700">{t.role}</div>
+                <div className="mt-0.5 text-[11px] font-medium text-violet-800">{t.role}</div>
                 <p className="mt-1.5 text-[11px] text-slate-600 leading-relaxed">{t.findings}</p>
               </div>
             ))}

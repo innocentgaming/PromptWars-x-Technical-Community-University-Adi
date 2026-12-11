@@ -12,7 +12,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-2xl border border-[#DCE7E4] bg-white shadow-[0_1px_2px_rgba(23,43,42,0.04),0_4px_12px_rgba(8,127,117,0.03)] transition-shadow duration-150',
+        'rounded-2xl border border-[#E2EBF0] bg-white shadow-[0_1px_2px_rgba(23,43,58,0.04),0_4px_12px_rgba(7,59,58,0.03)] transition-shadow duration-200',
         className
       )}
     >
@@ -37,10 +37,11 @@ const BADGE_VARIANTS: Record<string, string> = {
   Completed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   Active: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   Ordered: 'bg-blue-50 text-blue-800 border-blue-200',
-  'In Transit': 'bg-[#DDF5EE] text-[#075E59] border-[#B6E5D8]',
-  teal: 'bg-[#DDF5EE] text-[#075E59] border-[#B6E5D8]',
+  'In Transit': 'bg-[#E8F7F4] text-[#073B3A] border-[#BCE6DD]',
+  teal: 'bg-[#E8F7F4] text-[#073B3A] border-[#BCE6DD]',
+  violet: 'bg-violet-50 text-violet-800 border-violet-200',
   blue: 'bg-blue-50 text-blue-800 border-blue-200',
-  neutral: 'bg-[#F0F5F4] text-[#415754] border-[#DCE7E4]',
+  neutral: 'bg-[#F0F4F8] text-[#435666] border-[#DCE5EC]',
 };
 
 export function Badge({
@@ -76,11 +77,11 @@ export function Button({
   size?: 'sm' | 'md';
 }) {
   const styles = {
-    primary: 'bg-[#172B2A] text-white hover:bg-[#23403E] shadow-xs',
+    primary: 'bg-[#087F75] text-white hover:bg-[#075E59] shadow-xs',
     teal: 'bg-[#087F75] text-white hover:bg-[#075E59] shadow-xs',
-    secondary: 'bg-[#EEF4F2] text-[#172B2A] hover:bg-[#DFECE9]',
-    outline: 'border border-[#DCE7E4] bg-white text-[#172B2A] hover:bg-[#F7FAF9]',
-    ghost: 'text-[#657572] hover:bg-[#EEF4F2] hover:text-[#172B2A]',
+    secondary: 'bg-[#E8F7F4] text-[#073B3A] hover:bg-[#D5EFE9]',
+    outline: 'border border-[#DCE5EC] bg-white text-[#172B3A] hover:bg-[#F5F8FA]',
+    ghost: 'text-[#526675] hover:bg-[#EEF3F7] hover:text-[#172B3A]',
     danger: 'bg-[#C93B3B] text-white hover:bg-[#AE2F2F] shadow-xs',
   };
   const sizes = {
@@ -127,9 +128,9 @@ export function KpiCard({
     <Card className="p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(8,127,117,0.08)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-[#526360] truncate">{label}</p>
-          <p className="mt-1.5 text-2xl font-bold tracking-tight text-[#172B2A] tabular-nums">{value}</p>
-          {subtext && <p className="mt-1 text-xs text-[#526360] truncate">{subtext}</p>}
+          <p className="text-xs font-medium text-[#526675] truncate">{label}</p>
+          <p className="mt-1.5 text-2xl font-bold tracking-tight text-[#172B3A] tabular-nums">{value}</p>
+          {subtext && <p className="mt-1 text-xs text-[#526675] truncate">{subtext}</p>}
         </div>
         <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', tones[tone])} aria-hidden="true">
           <Icon className="h-5 w-5" />
@@ -151,8 +152,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-[#172B2A] sm:text-2xl">{title}</h1>
-        <p className="mt-0.5 text-sm text-[#526360]">{subtitle}</p>
+        <h1 className="text-xl font-bold tracking-tight text-[#172B3A] sm:text-2xl">{title}</h1>
+        <p className="mt-0.5 text-sm text-[#526675]">{subtitle}</p>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

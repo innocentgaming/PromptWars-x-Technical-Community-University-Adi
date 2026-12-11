@@ -206,24 +206,24 @@ export function App() {
   };
 
   const renderSidebar = (collapsed: boolean) => (
-    <div className="flex h-full flex-col justify-between border-r border-[#DCE7E4] bg-white">
+    <div className="flex h-full flex-col justify-between bg-[#073B3A] text-white">
       <div>
         <div
-          className={`flex h-16 items-center border-b border-[#EEF4F2] ${
+          className={`flex h-16 items-center border-b border-white/10 ${
             collapsed ? 'justify-center px-2' : 'justify-between px-4'
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#087F75] text-white shadow-xs"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#087F75] text-white shadow-xs ring-1 ring-white/15"
               aria-hidden="true"
             >
-              <Activity className="h-4.5 w-4.5" />
+              <Activity className="h-4.5 w-4.5 text-[#16B8A6]" />
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <div className="text-sm font-bold tracking-tight text-[#172B2A] truncate">MediStock AI</div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#075E59] truncate">
+                <div className="text-sm font-bold tracking-tight text-white truncate">MediStock AI</div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#9EE8DC] truncate">
                   Supply Intelligence
                 </div>
               </div>
@@ -235,7 +235,7 @@ export function App() {
               onClick={() => setSidebarCollapsed(true)}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="hidden rounded-lg p-1.5 text-[#526360] hover:bg-[#EEF4F2] hover:text-[#172B2A] lg:inline-flex cursor-pointer"
+              className="hidden rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:inline-flex cursor-pointer"
             >
               <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -249,7 +249,7 @@ export function App() {
               onClick={() => setSidebarCollapsed(false)}
               aria-label="Expand sidebar"
               title="Expand sidebar"
-              className="rounded-lg p-1.5 text-[#526360] hover:bg-[#EEF4F2] hover:text-[#172B2A] cursor-pointer"
+              className="rounded-lg p-1.5 text-white/75 hover:bg-white/10 hover:text-white cursor-pointer"
             >
               <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -262,7 +262,7 @@ export function App() {
             return (
               <div key={group} className="space-y-0.5">
                 {!collapsed && (
-                  <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#526360]">
+                  <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/60">
                     {group}
                   </div>
                 )}
@@ -277,16 +277,16 @@ export function App() {
                       aria-label={collapsed ? item.label : undefined}
                       aria-current={active ? 'page' : undefined}
                       onClick={() => navigate(item.id)}
-                      className={`flex w-full items-center rounded-xl text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] cursor-pointer ${
+                      className={`flex w-full items-center rounded-xl text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] cursor-pointer ${
                         collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
                       } ${
                         active
-                          ? 'bg-[#DDF5EE] text-[#075E59] font-semibold shadow-2xs'
-                          : 'text-[#526360] hover:bg-[#F2F7F5] hover:text-[#172B2A]'
+                          ? 'bg-[#087F75] text-white font-semibold shadow-xs ring-1 ring-[#16B8A6]/40'
+                          : 'text-white/80 hover:bg-white/10 hover:text-white'
                       }`}
                     >
                       <Icon
-                        className={`h-4 w-4 shrink-0 ${active ? 'text-[#087F75]' : 'text-[#657572]'}`}
+                        className={`h-4 w-4 shrink-0 ${active ? 'text-[#9EE8DC]' : 'text-white/70'}`}
                         aria-hidden="true"
                       />
                       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -299,18 +299,22 @@ export function App() {
         </nav>
       </div>
 
-      <div className="border-t border-[#EEF4F2] p-3">
-        <div className={`rounded-xl border border-[#DCE7E4] bg-[#F7FAF9] ${collapsed ? 'p-2 text-center' : 'p-3'}`}>
-          {!collapsed && <div className="text-[11px] font-semibold text-[#172B2A] truncate">{userContext.username}</div>}
+      <div className="border-t border-white/10 p-3">
+        <div className={`rounded-xl border border-white/15 bg-white/5 ${collapsed ? 'p-2 text-center' : 'p-3'}`}>
+          {!collapsed && <div className="text-[11px] font-semibold text-white truncate">{userContext.username}</div>}
           <div className={`flex items-center ${collapsed ? 'justify-center' : 'mt-1.5 justify-between gap-2'}`}>
-            {!collapsed && <Badge variant="teal">{isAuthenticated ? userContext.role : 'Unauthenticated'}</Badge>}
+            {!collapsed && (
+              <span className="inline-flex items-center rounded-full border border-[#16B8A6]/40 bg-[#087F75]/60 px-2 py-0.5 text-[11px] font-medium text-[#E8F7F4]">
+                {isAuthenticated ? userContext.role : 'Unauthenticated'}
+              </span>
+            )}
             {isAuthenticated ? (
               <button
                 type="button"
                 onClick={handleLogout}
                 title={collapsed ? 'Sign Out' : undefined}
                 aria-label={collapsed ? 'Sign Out' : undefined}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#172B2A] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-white/90 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> {!collapsed && 'Sign Out'}
               </button>
@@ -320,7 +324,7 @@ export function App() {
                 onClick={() => setLoginOpen(true)}
                 title={collapsed ? 'Sign In' : undefined}
                 aria-label={collapsed ? 'Sign In' : undefined}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#075E59] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9EE8DC] hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] cursor-pointer"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" /> {!collapsed && 'Sign In'}
               </button>
@@ -333,10 +337,10 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen overflow-x-hidden bg-[#F7FAF9] text-[#172B2A]">
+      <div className="flex min-h-screen overflow-x-hidden bg-[#F5F8FA] text-[#172B3A]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#172B2A] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#073B3A] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
         >
           Skip to main content
         </a>
