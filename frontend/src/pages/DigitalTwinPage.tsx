@@ -91,7 +91,7 @@ export function DigitalTwinPage({ refreshKey }: { refreshKey: number }) {
         <div className="overflow-x-auto rounded-xl border border-slate-100 bg-slate-50/70 p-2">
           <svg
             viewBox="0 0 760 290"
-            className="h-72 w-full min-w-[600px]"
+            className="ms-interactive-canvas h-72 w-full min-w-[600px]"
             role="img"
             aria-label={`Healthcare Supply Network Topology with ${twin.nodes.length} facilities and ${twin.connections.length} transfer corridors`}
           >

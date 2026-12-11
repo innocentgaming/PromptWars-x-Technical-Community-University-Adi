@@ -12,7 +12,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        'rounded-2xl border border-[#DCE7E4] bg-white shadow-[0_1px_2px_rgba(23,43,42,0.04),0_4px_12px_rgba(8,127,117,0.03)] transition-shadow duration-150',
         className
       )}
     >
@@ -22,14 +22,14 @@ export function Card({
 }
 
 const BADGE_VARIANTS: Record<string, string> = {
-  Critical: 'bg-rose-50 text-rose-700 border-rose-200',
-  Expired: 'bg-rose-50 text-rose-700 border-rose-200',
-  Rejected: 'bg-rose-50 text-rose-700 border-rose-200',
-  High: 'bg-amber-50 text-amber-800 border-amber-200',
-  'Within 7 Days': 'bg-amber-50 text-amber-800 border-amber-200',
-  Pending: 'bg-amber-50 text-amber-800 border-amber-200',
-  Medium: 'bg-sky-50 text-sky-800 border-sky-200',
-  'Within 30 Days': 'bg-sky-50 text-sky-800 border-sky-200',
+  Critical: 'bg-rose-50 text-rose-800 border-rose-200',
+  Expired: 'bg-rose-50 text-rose-800 border-rose-200',
+  Rejected: 'bg-rose-50 text-rose-800 border-rose-200',
+  High: 'bg-amber-50 text-amber-900 border-amber-200',
+  'Within 7 Days': 'bg-amber-50 text-amber-900 border-amber-200',
+  Pending: 'bg-amber-50 text-amber-900 border-amber-200',
+  Medium: 'bg-sky-50 text-sky-900 border-sky-200',
+  'Within 30 Days': 'bg-sky-50 text-sky-900 border-sky-200',
   'Within 60 Days': 'bg-indigo-50 text-indigo-800 border-indigo-200',
   Low: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   Healthy: 'bg-emerald-50 text-emerald-800 border-emerald-200',
@@ -37,10 +37,10 @@ const BADGE_VARIANTS: Record<string, string> = {
   Completed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   Active: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   Ordered: 'bg-blue-50 text-blue-800 border-blue-200',
-  'In Transit': 'bg-teal-50 text-teal-800 border-teal-200',
-  teal: 'bg-teal-50 text-teal-800 border-teal-200',
+  'In Transit': 'bg-[#DDF5EE] text-[#075E59] border-[#B6E5D8]',
+  teal: 'bg-[#DDF5EE] text-[#075E59] border-[#B6E5D8]',
   blue: 'bg-blue-50 text-blue-800 border-blue-200',
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+  neutral: 'bg-[#F0F5F4] text-[#415754] border-[#DCE7E4]',
 };
 
 export function Badge({
@@ -72,24 +72,25 @@ export function Button({
   className,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'teal';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'teal';
   size?: 'sm' | 'md';
 }) {
   const styles = {
-    primary: 'bg-slate-900 text-white hover:bg-slate-800 shadow-xs',
-    teal: 'bg-teal-700 text-white hover:bg-teal-800 shadow-xs',
-    secondary: 'bg-slate-100 text-slate-800 hover:bg-slate-200',
-    outline: 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
-    danger: 'bg-rose-600 text-white hover:bg-rose-700 shadow-xs',
+    primary: 'bg-[#172B2A] text-white hover:bg-[#23403E] shadow-xs',
+    teal: 'bg-[#087F75] text-white hover:bg-[#075E59] shadow-xs',
+    secondary: 'bg-[#EEF4F2] text-[#172B2A] hover:bg-[#DFECE9]',
+    outline: 'border border-[#DCE7E4] bg-white text-[#172B2A] hover:bg-[#F7FAF9]',
+    ghost: 'text-[#657572] hover:bg-[#EEF4F2] hover:text-[#172B2A]',
+    danger: 'bg-[#C93B3B] text-white hover:bg-[#AE2F2F] shadow-xs',
   };
   const sizes = {
-    sm: 'px-2.5 py-1.5 text-xs min-h-[32px]',
-    md: 'px-3.5 py-2 text-sm min-h-[38px]',
+    sm: 'px-3 py-1.5 text-xs min-h-[32px]',
+    md: 'px-4 py-2 text-sm min-h-[38px]',
   };
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer',
+        'inline-flex items-center justify-center gap-1.5 rounded-xl font-medium transition-all duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer',
         styles[variant],
         sizes[size],
         className
@@ -115,23 +116,23 @@ export function KpiCard({
   tone?: 'slate' | 'blue' | 'teal' | 'rose' | 'amber' | 'emerald';
 }) {
   const tones = {
-    slate: 'bg-slate-100 text-slate-700',
-    blue: 'bg-blue-50 text-blue-700',
-    teal: 'bg-teal-50 text-teal-700',
+    slate: 'bg-[#EEF4F2] text-[#172B2A]',
+    blue: 'bg-blue-50 text-[#2E6EA6]',
+    teal: 'bg-[#DDF5EE] text-[#075E59]',
     rose: 'bg-rose-50 text-rose-700',
     amber: 'bg-amber-50 text-amber-700',
     emerald: 'bg-emerald-50 text-emerald-700',
   };
   return (
-    <Card className="p-4 transition-shadow hover:shadow-sm">
+    <Card className="p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(8,127,117,0.08)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-600 truncate">{label}</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
-          {subtext && <p className="mt-1 text-xs text-slate-500 truncate">{subtext}</p>}
+          <p className="text-xs font-medium text-[#526360] truncate">{label}</p>
+          <p className="mt-1.5 text-2xl font-bold tracking-tight text-[#172B2A] tabular-nums">{value}</p>
+          {subtext && <p className="mt-1 text-xs text-[#526360] truncate">{subtext}</p>}
         </div>
-        <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', tones[tone])} aria-hidden="true">
-          <Icon className="h-4.5 w-4.5" />
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', tones[tone])} aria-hidden="true">
+          <Icon className="h-5 w-5" />
         </div>
       </div>
     </Card>
@@ -150,8 +151,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">{title}</h1>
-        <p className="mt-0.5 text-sm text-slate-600">{subtitle}</p>
+        <h1 className="text-xl font-bold tracking-tight text-[#172B2A] sm:text-2xl">{title}</h1>
+        <p className="mt-0.5 text-sm text-[#526360]">{subtitle}</p>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

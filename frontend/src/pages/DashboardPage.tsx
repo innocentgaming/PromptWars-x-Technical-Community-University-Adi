@@ -8,6 +8,7 @@ import {
   Package,
   Pill,
   Play,
+  RefreshCw,
   ShieldAlert,
   Sparkles,
   TrendingDown,
@@ -30,7 +31,8 @@ import { api, getErrorMessage } from '../api/client';
 import type { DashboardData, Facility, PageId } from '../types';
 import { Badge, Button, Card, KpiCard, PageHeader } from '../components/ui';
 
-const EXPIRY_COLORS = ['#e11d48', '#f59e0b', '#0284c7', '#6366f1', '#10b981'];
+const EXPIRY_COLORS = ['#DC5353', '#D99A24', '#3B82C4', '#087F75', '#16865D'];
+const CURRENT_DATE_LABEL = new Date().toLocaleDateString();
 
 export function DashboardPage({
   facilities,
@@ -88,8 +90,18 @@ export function DashboardPage({
                 </option>
               ))}
             </select>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setLoadError(null);
+                setRetryTick((t) => t + 1);
+              }}
+              aria-label="Refresh dashboard metrics"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
+            </Button>
             <Button variant="teal" onClick={onOpenSimulation}>
-              <Play className="h-4 w-4" /> Run Live Simulation
+              <Play className="h-4 w-4" aria-hidden="true" /> Run Live Simulation
             </Button>
           </>
         }
@@ -117,29 +129,35 @@ export function DashboardPage({
         </div>
       ) : (
         <>
-          {/* Executive Command Banner */}
-          <div className="rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-teal-950 p-5 text-white shadow-sm">
+          {/* Healthcare Supply Intelligence Command Hero */}
+          <div className="rounded-2xl border border-[#075E59]/30 bg-gradient-to-r from-[#075E59] via-[#087F75] to-[#0A6A62] p-5 text-white shadow-sm">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-teal-200">
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  FEFO + HiGHS MILP + 5-Agent Intelligence Active
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#DDF5EE]">
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    Healthcare Supply Intelligence
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/90">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true" />
+                    Simulated Network Active • {CURRENT_DATE_LABEL}
+                  </span>
                 </div>
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-bold text-white sm:text-lg">
                   Zero-Stockout &amp; Expiry Waste Prevention Command
                 </h2>
-                <p className="text-xs text-slate-300">
-                  Monitoring {kpis.total_facilities} healthcare facilities, {kpis.total_medicines} essential medicines, and {kpis.near_expiry_batches} near-expiry batches with real-time safety-stock protection.
+                <p className="max-w-2xl text-xs text-[#DDF5EE]/90">
+                  Monitor inventory health across {kpis.total_facilities} healthcare facilities, anticipate shortages across {kpis.total_medicines} essential medicines, and coordinate FEFO + HiGHS MILP redistribution.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button variant="teal" size="sm" onClick={() => onNavigate('inventory')}>
+                <Button variant="primary" size="sm" onClick={() => onNavigate('inventory')}>
                   <Package className="h-3.5 w-3.5" aria-hidden="true" /> Inspect Inventory
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="border-slate-700 bg-slate-800 text-white hover:bg-slate-700"
+                  className="border-white/30 bg-white/10 text-white hover:bg-white/20"
                   onClick={() => onNavigate('expiry')}
                 >
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Expiry Radar
@@ -147,7 +165,7 @@ export function DashboardPage({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="border-slate-700 bg-slate-800 text-white hover:bg-slate-700"
+                  className="border-white/30 bg-white/10 text-white hover:bg-white/20"
                   onClick={() => onNavigate('decision-ai')}
                 >
                   <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" /> AI Decision Briefs
@@ -156,42 +174,49 @@ export function DashboardPage({
             </div>
           </div>
 
-          {/* 9 Core Executive KPIs */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {/* 6 Core Executive KPIs */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <KpiCard
-              label="Healthcare Facilities"
+              label="Total Healthcare Facilities"
               value={kpis.total_facilities}
-              subtext={`${kpis.total_medicines} essential medicines`}
+              subtext="Connected network sites"
               icon={Building2}
               tone="blue"
             />
             <KpiCard
-              label="Total Inventory"
+              label="Total Inventory Units"
               value={kpis.total_inventory_units.toLocaleString()}
-              subtext="Active usable units"
+              subtext={`${kpis.total_medicines} medicines tracked`}
               icon={Package}
               tone="teal"
             />
             <KpiCard
-              label="Critical Risk Items"
+              label="Critical Stockout Risks"
               value={kpis.critical_risk_count}
               subtext={`${kpis.predicted_stockouts_14d} stockouts within 14d`}
               icon={ShieldAlert}
               tone="rose"
             />
             <KpiCard
-              label="Near-Expiry Batches"
+              label="Active Proposals"
+              value={kpis.redistribution_opportunities}
+              subtext={`$${kpis.estimated_procurement_savings.toLocaleString()} est. savings`}
+              icon={DollarSign}
+              tone="emerald"
+            />
+            <KpiCard
+              label="Expiry Risk"
               value={kpis.near_expiry_batches}
-              subtext={`${kpis.potential_wastage_units} units ($${kpis.potential_wastage_value}) at risk`}
+              subtext={`${kpis.potential_wastage_units} units ($${kpis.potential_wastage_value})`}
               icon={Clock}
               tone="amber"
             />
             <KpiCard
-              label="Redistribution & Savings"
-              value={`$${kpis.estimated_procurement_savings.toLocaleString()}`}
-              subtext={`${kpis.redistribution_opportunities} pending transfers`}
-              icon={DollarSign}
-              tone="emerald"
+              label="Inventory Health"
+              value={`${data.stock_health?.Low ?? 0} Low Risk`}
+              subtext={`${data.stock_health?.Medium ?? 0} Medium • ${data.stock_health?.High ?? 0} High`}
+              icon={Pill}
+              tone="slate"
             />
           </div>
 

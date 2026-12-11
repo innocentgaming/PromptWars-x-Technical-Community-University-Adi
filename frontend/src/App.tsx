@@ -7,6 +7,7 @@ import {
   Bell,
   BrainCircuit,
   Building2,
+  ChevronRight,
   Clock,
   FlaskConical,
   LayoutDashboard,
@@ -15,13 +16,15 @@ import {
   Menu,
   Network,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Play,
   Settings,
   ShoppingCart,
   TrendingDown,
   X,
 } from 'lucide-react';
-import { api, getAuthToken, setApiUserContext, setAuthToken } from './api/client';
+import { api, getAuthToken, getErrorMessage, setApiUserContext, setAuthToken } from './api/client';
 import type { Facility, PageId, UserContext } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Badge, Button, Modal, StatusBanner } from './components/ui';
@@ -45,25 +48,35 @@ const DigitalTwinPage = lazy(() => import('./pages/DigitalTwinPage').then((m) =>
 const WhatIfPage = lazy(() => import('./pages/WhatIfPage').then((m) => ({ default: m.WhatIfPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
-const NAV_ITEMS: Array<{ id: PageId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'facilities', label: 'Facilities Management', icon: Building2 },
-  { id: 'inventory', label: 'Medicine Inventory', icon: Package },
-  { id: 'predictions', label: 'Stockout Predictions', icon: TrendingDown },
-  { id: 'expiry', label: 'Expiry Management', icon: Clock },
-  { id: 'redistribution', label: 'Smart Redistribution', icon: ArrowLeftRight },
-  { id: 'procurement', label: 'Procurement Planning', icon: ShoppingCart },
-  { id: 'decision-ai', label: 'AI Decision Intelligence', icon: BrainCircuit },
-  { id: 'alerts', label: 'Alerts & Notifications', icon: Bell },
-  { id: 'reports', label: 'Reports & Analytics', icon: BarChart3 },
-  { id: 'digital-twin', label: 'Digital Twin', icon: Network },
-  { id: 'what-if', label: 'What-If Simulator', icon: FlaskConical },
-  { id: 'settings', label: 'Settings', icon: Settings },
+type NavGroup = 'OVERVIEW' | 'OPERATIONS' | 'INTELLIGENCE' | 'MONITORING' | 'SYSTEM';
+
+const NAV_ITEMS: Array<{
+  id: PageId;
+  label: string;
+  group: NavGroup;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'dashboard', label: 'Dashboard', group: 'OVERVIEW', icon: LayoutDashboard },
+  { id: 'facilities', label: 'Facilities Management', group: 'OPERATIONS', icon: Building2 },
+  { id: 'inventory', label: 'Medicine Inventory', group: 'OPERATIONS', icon: Package },
+  { id: 'predictions', label: 'Stockout Predictions', group: 'OPERATIONS', icon: TrendingDown },
+  { id: 'expiry', label: 'Expiry Management', group: 'OPERATIONS', icon: Clock },
+  { id: 'redistribution', label: 'Smart Redistribution', group: 'OPERATIONS', icon: ArrowLeftRight },
+  { id: 'procurement', label: 'Procurement Planning', group: 'OPERATIONS', icon: ShoppingCart },
+  { id: 'decision-ai', label: 'AI Decision Intelligence', group: 'INTELLIGENCE', icon: BrainCircuit },
+  { id: 'digital-twin', label: 'Digital Twin', group: 'INTELLIGENCE', icon: Network },
+  { id: 'what-if', label: 'What-If Simulator', group: 'INTELLIGENCE', icon: FlaskConical },
+  { id: 'alerts', label: 'Alerts & Notifications', group: 'MONITORING', icon: Bell },
+  { id: 'reports', label: 'Reports & Analytics', group: 'MONITORING', icon: BarChart3 },
+  { id: 'settings', label: 'Settings', group: 'SYSTEM', icon: Settings },
 ];
+
+const NAV_GROUPS: NavGroup[] = ['OVERVIEW', 'OPERATIONS', 'INTELLIGENCE', 'MONITORING', 'SYSTEM'];
 
 export function App() {
   const [page, setPage] = useState<PageId>('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [simOpen, setSimOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginUsername, setLoginUsername] = useState('admin');
@@ -116,8 +129,8 @@ export function App() {
       setIsAuthenticated(true);
       setLoginOpen(false);
       triggerRefresh();
-    } catch (err: any) {
-      setLoginError(err.message);
+    } catch (err: unknown) {
+      setLoginError(getErrorMessage(err));
     }
   };
 
@@ -141,7 +154,8 @@ export function App() {
     return () => document.removeEventListener('keydown', onKey);
   }, [mobileOpen]);
 
-  const currentNavLabel = NAV_ITEMS.find((n) => n.id === page)?.label ?? 'Dashboard';
+  const currentNavItem = NAV_ITEMS.find((n) => n.id === page) ?? NAV_ITEMS[0];
+  const currentNavLabel = currentNavItem.label;
 
   const renderPage = () => {
     switch (page) {
@@ -191,65 +205,124 @@ export function App() {
     }
   };
 
-  const SidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200/90">
+  const renderSidebar = (collapsed: boolean) => (
+    <div className="flex h-full flex-col justify-between border-r border-[#DCE7E4] bg-white">
       <div>
-        <div className="flex h-16 items-center gap-2.5 border-b border-slate-100 px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white shadow-xs" aria-hidden="true">
-            <Activity className="h-4.5 w-4.5" />
-          </div>
-          <div>
-            <div className="text-sm font-bold tracking-tight text-slate-900">MediStock AI</div>
-            <div className="text-[10px] font-medium uppercase tracking-wider text-teal-800">
-              Supply Intelligence
+        <div
+          className={`flex h-16 items-center border-b border-[#EEF4F2] ${
+            collapsed ? 'justify-center px-2' : 'justify-between px-4'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#087F75] text-white shadow-xs"
+              aria-hidden="true"
+            >
+              <Activity className="h-4.5 w-4.5" />
             </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <div className="text-sm font-bold tracking-tight text-[#172B2A] truncate">MediStock AI</div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#075E59] truncate">
+                  Supply Intelligence
+                </div>
+              </div>
+            )}
           </div>
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+              className="hidden rounded-lg p-1.5 text-[#526360] hover:bg-[#EEF4F2] hover:text-[#172B2A] lg:inline-flex cursor-pointer"
+            >
+              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <nav className="space-y-0.5 p-3" aria-label="Main Navigation">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = page === item.id;
+        {collapsed && (
+          <div className="hidden justify-center pt-2 lg:flex">
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(false)}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+              className="rounded-lg p-1.5 text-[#526360] hover:bg-[#EEF4F2] hover:text-[#172B2A] cursor-pointer"
+            >
+              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        <nav className="space-y-3 p-3" aria-label="Main Navigation">
+          {NAV_GROUPS.map((group) => {
+            const items = NAV_ITEMS.filter((i) => i.group === group);
             return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={active ? 'page' : undefined}
-                onClick={() => navigate(item.id)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 cursor-pointer ${
-                  active
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-teal-400' : 'text-slate-400'}`} aria-hidden="true" />
-                <span className="truncate">{item.label}</span>
-              </button>
+              <div key={group} className="space-y-0.5">
+                {!collapsed && (
+                  <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#526360]">
+                    {group}
+                  </div>
+                )}
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const active = page === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={collapsed ? item.label : undefined}
+                      aria-label={collapsed ? item.label : undefined}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => navigate(item.id)}
+                      className={`flex w-full items-center rounded-xl text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] cursor-pointer ${
+                        collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
+                      } ${
+                        active
+                          ? 'bg-[#DDF5EE] text-[#075E59] font-semibold shadow-2xs'
+                          : 'text-[#526360] hover:bg-[#F2F7F5] hover:text-[#172B2A]'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${active ? 'text-[#087F75]' : 'text-[#657572]'}`}
+                        aria-hidden="true"
+                      />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </button>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>
       </div>
 
-      <div className="border-t border-slate-100 p-4">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div className="text-[11px] font-semibold text-slate-800">{userContext.username}</div>
-          <div className="mt-1 flex items-center justify-between">
-            <Badge variant="teal">{isAuthenticated ? userContext.role : 'Unauthenticated'}</Badge>
+      <div className="border-t border-[#EEF4F2] p-3">
+        <div className={`rounded-xl border border-[#DCE7E4] bg-[#F7FAF9] ${collapsed ? 'p-2 text-center' : 'p-3'}`}>
+          {!collapsed && <div className="text-[11px] font-semibold text-[#172B2A] truncate">{userContext.username}</div>}
+          <div className={`flex items-center ${collapsed ? 'justify-center' : 'mt-1.5 justify-between gap-2'}`}>
+            {!collapsed && <Badge variant="teal">{isAuthenticated ? userContext.role : 'Unauthenticated'}</Badge>}
             {isAuthenticated ? (
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 cursor-pointer"
+                title={collapsed ? 'Sign Out' : undefined}
+                aria-label={collapsed ? 'Sign Out' : undefined}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#172B2A] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] cursor-pointer"
               >
-                <LogOut className="h-3 w-3" aria-hidden="true" /> Sign Out
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> {!collapsed && 'Sign Out'}
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 cursor-pointer"
+                title={collapsed ? 'Sign In' : undefined}
+                aria-label={collapsed ? 'Sign In' : undefined}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#075E59] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] cursor-pointer"
               >
-                <LogIn className="h-3 w-3" aria-hidden="true" /> Sign In
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" /> {!collapsed && 'Sign In'}
               </button>
             )}
           </div>
@@ -260,25 +333,31 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
+      <div className="flex min-h-screen overflow-x-hidden bg-[#F7FAF9] text-[#172B2A]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#172B2A] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
         >
           Skip to main content
         </a>
 
-        <aside className="hidden w-64 shrink-0 lg:block">{SidebarContent}</aside>
+        <aside
+          className={`hidden shrink-0 transition-[width] duration-200 lg:block ${
+            sidebarCollapsed ? 'w-[72px]' : 'w-64'
+          }`}
+        >
+          {renderSidebar(sidebarCollapsed)}
+        </aside>
 
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
-            <div className="fixed inset-0 bg-slate-900/40" onClick={() => setMobileOpen(false)} />
-            <div className="relative z-10 w-64">{SidebarContent}</div>
+            <div className="fixed inset-0 bg-[#172B2A]/40" onClick={() => setMobileOpen(false)} />
+            <div className="relative z-10 w-64">{renderSidebar(false)}</div>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close menu"
-              className="relative z-10 m-3 h-9 w-9 rounded-full bg-white p-2 text-slate-700 shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+              className="relative z-10 m-3 h-9 w-9 rounded-full bg-white p-2 text-[#172B2A] shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -286,28 +365,44 @@ export function App() {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white/90 px-4 py-2 backdrop-blur sm:px-6">
+          <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-[#DCE7E4] bg-white/95 px-4 py-2 backdrop-blur sm:px-6">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation"
-                className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 lg:hidden cursor-pointer"
+                className="rounded-lg p-2 text-[#526360] hover:bg-[#EEF4F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] lg:hidden cursor-pointer"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
-              <span className="hidden sm:inline-flex">
+              <nav aria-label="Breadcrumb" className="hidden items-center gap-1.5 text-xs text-[#526360] md:flex">
+                <span className="font-medium text-[#172B2A]">MediStock AI</span>
+                <ChevronRight className="h-3.5 w-3.5 text-[#657572]" aria-hidden="true" />
+                <span className="uppercase tracking-wide text-[10px] font-semibold">{currentNavItem.group}</span>
+                <ChevronRight className="h-3.5 w-3.5 text-[#657572]" aria-hidden="true" />
+                <span className="font-semibold text-[#075E59]">{currentNavLabel}</span>
+              </nav>
+              <span className="hidden xl:inline-flex">
                 <Badge variant="neutral">Simulated Healthcare Network Data</Badge>
               </span>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('alerts')}
+                aria-label="Open alerts and notifications"
+                title="Alerts & Notifications"
+                className="rounded-xl border border-[#DCE7E4] bg-white p-2 text-[#526360] hover:bg-[#F7FAF9] hover:text-[#172B2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] cursor-pointer"
+              >
+                <Bell className="h-4 w-4" aria-hidden="true" />
+              </button>
               {!isAuthenticated && (
                 <Button variant="primary" size="sm" onClick={() => setLoginOpen(true)}>
                   <LogIn className="h-3.5 w-3.5" aria-hidden="true" /> Sign In (JWT)
                 </Button>
               )}
-              <Button variant="outline" size="sm" onClick={() => setSimOpen(true)}>
-                <Play className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" /> Live Simulation
+              <Button variant="teal" size="sm" onClick={() => setSimOpen(true)}>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" /> Live Simulation
               </Button>
             </div>
           </header>
