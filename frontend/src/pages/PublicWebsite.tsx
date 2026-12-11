@@ -411,6 +411,38 @@ export function PublicWebsite({
                 All facility catalogs, stock batches, and consumption time-series in the public demonstration are 100% synthetic/simulated. No real patient PII is collected or stored, and human administrator approval is required before any inventory transfer executes.
               </p>
             </Card>
+            <Card className="p-6 space-y-5">
+              <div>
+                <Badge variant="teal">Concept B: Intelligent Flow</Badge>
+                <h2 className="mt-2 text-base font-bold text-[#172B3A]">MediStock AI Brand Identity</h2>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 flex items-center justify-center">
+                  <MediStockLogo variant="horizontal" tone="light" showTagline />
+                </div>
+                <div className="rounded-xl bg-[#073B3A] p-5 flex items-center justify-center">
+                  <MediStockLogo variant="horizontal" tone="dark" showTagline />
+                </div>
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F8FA] p-4 flex items-center justify-center gap-6">
+                  <MediStockLogo variant="symbol" tone="light" />
+                  <MediStockLogo variant="compact" tone="light" />
+                </div>
+                <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 flex items-center justify-around gap-2">
+                  {[
+                    { hex: '#073B3A', name: 'Deep Teal' },
+                    { hex: '#087F75', name: 'Emerald' },
+                    { hex: '#16B8A6', name: 'Mint' },
+                    { hex: '#172B3A', name: 'Midnight' },
+                  ].map((sw) => (
+                    <div key={sw.hex} className="text-center">
+                      <div className="mx-auto h-7 w-7 rounded-lg border border-[#E2E8F0]" style={{ backgroundColor: sw.hex }} />
+                      <div className="mt-1 text-[10px] font-semibold text-[#172B3A]">{sw.name}</div>
+                      <div className="text-[9px] text-[#64748B]">{sw.hex}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Card>
           </section>
         )}
 
@@ -481,7 +513,7 @@ export function PublicWebsite({
                   <Card className="overflow-hidden border-[#BCE6DD] shadow-lg">
                     <div className="flex items-center justify-between bg-[#073B3A] px-5 py-3 text-white">
                       <div className="flex items-center gap-2 text-xs font-semibold">
-                        <MediStockLogo variant="compact" tone="dark" />
+                        <MediStockLogo variant="symbol" tone="dark" className="scale-75" />
                         <span>MediStock Command Preview (Simulated Network)</span>
                       </div>
                       <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-[#E8F7F4]">

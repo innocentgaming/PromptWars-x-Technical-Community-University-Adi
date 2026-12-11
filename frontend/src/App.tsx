@@ -263,7 +263,7 @@ export function App() {
             aria-label="Back to MediStock AI Home"
             className="min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] cursor-pointer"
           >
-            <MediStockLogo variant={collapsed ? 'compact' : 'horizontal'} tone="dark" />
+            <MediStockLogo variant={collapsed ? 'symbol' : 'horizontal'} tone="dark" />
           </button>
           {!collapsed && (
             <button
