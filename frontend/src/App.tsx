@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
-  Activity,
   ArrowLeftRight,
   BarChart3,
   Bell,
@@ -27,6 +26,7 @@ import {
 import { api, getAuthToken, getErrorMessage, setApiUserContext, setAuthToken } from './api/client';
 import type { Facility, PageId, UserContext } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { MediStockLogo } from './components/MediStockLogo';
 import { Badge, Button, Modal, StatusBanner } from './components/ui';
 import type { PublicRoute } from './pages/PublicWebsite';
 
@@ -256,25 +256,15 @@ export function App() {
             collapsed ? 'justify-center px-2' : 'justify-between px-4'
           }`}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => navigatePublic('/')}
-              title="Back to MediStock AI Home"
-              aria-label="Back to MediStock AI Home"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#087F75] text-white shadow-xs ring-1 ring-white/15 cursor-pointer"
-            >
-              <Activity className="h-4.5 w-4.5 text-[#16B8A6]" aria-hidden="true" />
-            </button>
-            {!collapsed && (
-              <div className="min-w-0">
-                <div className="text-sm font-bold tracking-tight text-white truncate">MediStock AI</div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#9EE8DC] truncate">
-                  Supply Intelligence
-                </div>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => navigatePublic('/')}
+            title="Back to MediStock AI Home"
+            aria-label="Back to MediStock AI Home"
+            className="min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] cursor-pointer"
+          >
+            <MediStockLogo variant={collapsed ? 'compact' : 'horizontal'} tone="dark" />
+          </button>
           {!collapsed && (
             <button
               type="button"

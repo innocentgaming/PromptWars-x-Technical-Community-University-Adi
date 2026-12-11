@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Activity,
   ArrowRight,
   BarChart3,
   Bell,
@@ -26,6 +25,7 @@ import {
 import { api, getErrorMessage } from '../api/client';
 import type { PageId, UserContext } from '../types';
 import { Badge, Button, Card, StatusBanner } from '../components/ui';
+import { MediStockLogo } from '../components/MediStockLogo';
 
 export type PublicRoute = '/' | '/features' | '/solutions' | '/about' | '/contact' | '/login' | '/register';
 
@@ -155,17 +155,10 @@ export function PublicWebsite({
           <button
             type="button"
             onClick={() => goPublic('/')}
-            className="flex items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] rounded-lg cursor-pointer"
+            aria-label="MediStock AI Home"
+            className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75] cursor-pointer"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#073B3A] text-[#16B8A6] shadow-xs">
-              <Activity className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="text-base font-bold tracking-tight text-[#172B3A]">MediStock AI</div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#087F75]">
-                Healthcare Supply Intelligence
-              </div>
-            </div>
+            <MediStockLogo variant="horizontal" tone="light" />
           </button>
 
           <nav aria-label="Public Navigation" className="hidden items-center gap-6 md:flex">
@@ -488,8 +481,8 @@ export function PublicWebsite({
                   <Card className="overflow-hidden border-[#BCE6DD] shadow-lg">
                     <div className="flex items-center justify-between bg-[#073B3A] px-5 py-3 text-white">
                       <div className="flex items-center gap-2 text-xs font-semibold">
-                        <Activity className="h-4 w-4 text-[#16B8A6]" aria-hidden="true" />
-                        MediStock Command Preview (Simulated Network)
+                        <MediStockLogo variant="compact" tone="dark" />
+                        <span>MediStock Command Preview (Simulated Network)</span>
                       </div>
                       <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-[#E8F7F4]">
                         FEFO + HiGHS MILP
@@ -618,6 +611,35 @@ export function PublicWebsite({
               </div>
             </section>
 
+            {/* G2. FAQ */}
+            <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8 space-y-6">
+              <div>
+                <Badge variant="violet">FAQ</Badge>
+                <h2 className="mt-2 text-2xl font-bold text-[#172B3A]">Frequently Asked Questions</h2>
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                {[
+                  {
+                    q: 'How are donor safety stocks protected?',
+                    a: 'Deterministic guards reject any transfer that would bring a donor facility below its safety stock threshold or use expired/quarantined batches.',
+                  },
+                  {
+                    q: 'Does AI execute transfers automatically?',
+                    a: 'No. AI recommendations are advisory and explainable; an authorized Administrator must explicitly approve before atomic execution.',
+                  },
+                  {
+                    q: 'Is real patient data stored?',
+                    a: 'No. All inventory, facility, and consumption records are facility-level synthetic/simulated data with zero patient PII.',
+                  },
+                ].map((faq) => (
+                  <Card key={faq.q} className="p-5 space-y-1.5">
+                    <h3 className="text-sm font-bold text-[#172B3A]">{faq.q}</h3>
+                    <p className="text-xs text-[#64748B] leading-relaxed">{faq.a}</p>
+                  </Card>
+                ))}
+              </div>
+            </section>
+
             {/* H. Final CTA */}
             <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
               <div className="rounded-2xl bg-gradient-to-r from-[#073B3A] via-[#085A56] to-[#087F75] p-8 text-white sm:p-10">
@@ -648,9 +670,9 @@ export function PublicWebsite({
       {/* I. Footer */}
       <footer className="border-t border-[#E2EBF0] bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div className="space-y-1">
-            <div className="text-sm font-bold text-[#172B3A]">MediStock AI</div>
-            <p className="text-xs text-[#526675]">
+          <div className="space-y-1.5">
+            <MediStockLogo variant="horizontal" tone="light" />
+            <p className="text-xs text-[#64748B]">
               Simulated Healthcare Supply Chain &amp; Medicine Shortage Prevention Platform. No real patient data stored.
             </p>
           </div>

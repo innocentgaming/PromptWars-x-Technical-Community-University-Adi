@@ -11,14 +11,15 @@
   --ms-border: #E2EBF0;
 
   --ms-text-primary: #172B3A;
-  --ms-text-secondary: #526675;
-  --ms-text-muted: #7B8E9B;
+  --ms-text-secondary: #64748B;
+  --ms-text-muted: #94A3B8;
+  --ms-border: #E2E8F0;
 
-  --ms-success: #16865D;
-  --ms-warning: #D99A24;
-  --ms-critical: #DC5353;
-  --ms-info: #3B82C4;
-  --ms-ai-violet: #7C3AED;
+  --ms-success: #16A36A;
+  --ms-warning: #E5A126;
+  --ms-critical: #E05252;
+  --ms-info: #4789DC;
+  --ms-ai-violet: #8065D5;
 
   --ms-radius-card: 0.875rem;
   --ms-shadow-card: 0 1px 2px rgba(23, 43, 58, 0.04), 0 4px 12px rgba(7, 59, 58, 0.03);
