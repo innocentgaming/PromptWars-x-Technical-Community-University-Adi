@@ -265,7 +265,7 @@ export function PredictionsPage({
                     <span className="text-xs font-semibold text-slate-900">
                       14-Day Holdout Backtest Benchmark (vs. Simple Baselines)
                     </span>
-                    <Badge variant="teal">Best: {selected.best_benchmark_model}</Badge>
+                    <Badge variant="violet">Best: {selected.best_benchmark_model}</Badge>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-5">
                     {selected.model_benchmarks.map((b) => (

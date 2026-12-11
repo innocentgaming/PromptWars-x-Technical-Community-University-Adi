@@ -175,14 +175,14 @@ export function SearchInput({
 }) {
   return (
     <div className={cn('relative', className)}>
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7B8E9B]" aria-hidden="true" />
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel || placeholder}
-        className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+        className="w-full rounded-xl border border-[#DCE5EC] bg-white py-2 pl-9 pr-3 text-sm text-[#172B3A] placeholder:text-[#7B8E9B] transition-colors focus:border-[#087F75] focus:outline-none focus:ring-2 focus:ring-[#087F75]/20"
       />
     </div>
   );
@@ -200,10 +200,10 @@ export function StatusBanner({
       role={tone === 'error' ? 'alert' : 'status'}
       aria-live={tone === 'error' ? 'assertive' : 'polite'}
       className={cn(
-        'rounded-lg border px-4 py-2.5 text-xs font-medium',
+        'rounded-xl border px-4 py-2.5 text-xs font-medium',
         tone === 'error'
           ? 'border-rose-200 bg-rose-50 text-rose-800'
-          : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+          : 'border-[#BCE6DD] bg-[#E8F7F4] text-[#073B3A]'
       )}
     >
       {message}
