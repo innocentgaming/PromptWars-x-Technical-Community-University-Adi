@@ -387,7 +387,7 @@ export function App() {
                 <span className="font-semibold text-[#075E59]">{currentNavLabel}</span>
               </nav>
               <span className="hidden xl:inline-flex">
-                <Badge variant="neutral">Simulated Healthcare Network Data</Badge>
+                <Badge variant="neutral">India NLEM • ₹ INR • Simulated Network</Badge>
               </span>
             </div>
             <div className="flex items-center gap-2">

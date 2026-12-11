@@ -113,8 +113,8 @@ export function RedistributionPage({
             <div className="flex flex-wrap gap-3 text-xs text-slate-700">
               <span>Units Redistributed: <strong>{milpResult.total_units_redistributed}</strong></span>
               <span>Shortage Coverage: <strong>{milpResult.shortage_coverage_pct}%</strong></span>
-              <span>Transport Cost: <strong>${milpResult.total_transfer_cost}</strong></span>
-              <span>Est. Savings: <strong className="text-emerald-700">${milpResult.total_estimated_savings}</strong></span>
+              <span>Transport Cost: <strong>₹{milpResult.total_transfer_cost}</strong></span>
+              <span>Est. Savings: <strong className="text-emerald-700">₹{milpResult.total_estimated_savings}</strong></span>
             </div>
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -158,7 +158,7 @@ export function RedistributionPage({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-semibold text-teal-700">{p.proposal_code}</span>
                   <Badge variant={p.approval_status}>{p.approval_status}</Badge>
-                  <Badge variant="blue">Est. Savings: ${p.estimated_savings.toFixed(2)}</Badge>
+                  <Badge variant="blue">Est. Savings: ₹{p.estimated_savings.toFixed(2)}</Badge>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
                   <span>{p.source_facility_name}</span>

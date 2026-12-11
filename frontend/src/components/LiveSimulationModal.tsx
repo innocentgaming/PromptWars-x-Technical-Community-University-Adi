@@ -320,7 +320,7 @@ export function LiveSimulationModal({
                     <strong>
                       {prop.quantity} {med?.unit}
                     </strong>{' '}
-                    from {facB?.name} to {facA?.name}. Estimated savings: <strong>${prop.estimated_savings}</strong>.
+                    from {facB?.name} to {facA?.name}. Estimated savings: <strong>₹{prop.estimated_savings}</strong>.
                     Status: <Badge variant={prop.approval_status}>{prop.approval_status}</Badge>
                   </div>
                 </div>

@@ -119,7 +119,7 @@ export function ProcurementPage({
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-900">{r.recommended_purchase_qty}</td>
                     <td className="px-4 py-3 text-xs text-slate-700">{r.suggested_reorder_date}</td>
-                    <td className="px-4 py-3 font-medium text-slate-900">${r.estimated_cost.toFixed(2)}</td>
+                    <td className="px-4 py-3 font-medium text-slate-900">₹{r.estimated_cost.toFixed(2)}</td>
                     <td className="px-4 py-3">
                       <Badge variant={r.priority}>{r.priority}</Badge>
                     </td>
@@ -168,7 +168,7 @@ export function ProcurementPage({
                   <td className="px-4 py-3 font-medium">{po.medicine_name}</td>
                   <td className="px-4 py-3 text-xs text-slate-600">{po.supplier_name}</td>
                   <td className="px-4 py-3 font-semibold">{po.quantity}</td>
-                  <td className="px-4 py-3">${po.estimated_cost.toFixed(2)}</td>
+                  <td className="px-4 py-3">₹{po.estimated_cost.toFixed(2)}</td>
                   <td className="px-4 py-3 text-xs">{po.expected_delivery_date}</td>
                   <td className="px-4 py-3">
                     <Badge variant={po.status}>{po.status}</Badge>

@@ -4,7 +4,7 @@ import {
   ArrowLeftRight,
   Building2,
   Clock,
-  DollarSign,
+  IndianRupee,
   Package,
   Pill,
   Play,
@@ -200,14 +200,14 @@ export function DashboardPage({
             <KpiCard
               label="Active Proposals"
               value={kpis.redistribution_opportunities}
-              subtext={`$${kpis.estimated_procurement_savings.toLocaleString()} est. savings`}
-              icon={DollarSign}
+              subtext={`₹${kpis.estimated_procurement_savings.toLocaleString('en-IN')} est. savings`}
+              icon={IndianRupee}
               tone="emerald"
             />
             <KpiCard
               label="Expiry Risk"
               value={kpis.near_expiry_batches}
-              subtext={`${kpis.potential_wastage_units} units ($${kpis.potential_wastage_value})`}
+              subtext={`${kpis.potential_wastage_units} units (₹${kpis.potential_wastage_value.toLocaleString('en-IN')})`}
               icon={Clock}
               tone="amber"
             />

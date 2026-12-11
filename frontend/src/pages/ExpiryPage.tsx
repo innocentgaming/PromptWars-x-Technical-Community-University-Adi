@@ -109,7 +109,7 @@ export function ExpiryPage({
           <KpiCard
             label="Potential Wastage"
             value={`${summary.potential_wastage_units} units`}
-            subtext={`$${summary.potential_wastage_value.toLocaleString()} value at risk`}
+            subtext={`₹${summary.potential_wastage_value.toLocaleString('en-IN')} value at risk`}
             icon={ShieldCheck}
             tone="teal"
           />

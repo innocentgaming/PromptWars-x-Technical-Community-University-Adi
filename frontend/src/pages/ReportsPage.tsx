@@ -105,20 +105,20 @@ export function ReportsPage({
         <Card className="p-5">
           <h2 className="text-sm font-semibold text-slate-900">Procurement Cost Analysis by Category</h2>
           <p className="mb-4 text-xs text-slate-500">
-            Estimated spend for recommended orders (Active PO Spend: ${data.total_active_po_spend.toLocaleString()})
+            Estimated spend for recommended orders (Active PO Spend: ₹{data.total_active_po_spend.toLocaleString('en-IN')})
           </p>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.procurement_by_category}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                 <XAxis dataKey="category" tick={{ fontSize: 11, fill: '#475569' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} unit="$" />
+                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} unit="₹" />
                 <Tooltip
                   contentStyle={{ borderRadius: 10, borderColor: '#e2e8f0', fontSize: 12 }}
                   itemStyle={{ color: '#0f172a' }}
                   labelStyle={{ color: '#0f172a' }}
                 />
-                <Bar dataKey="estimated_cost" name="Est. Cost ($)" fill="#0f172a" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="estimated_cost" name="Est. Cost (₹)" fill="#0f172a" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

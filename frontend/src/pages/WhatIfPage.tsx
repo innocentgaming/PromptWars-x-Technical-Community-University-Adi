@@ -179,7 +179,7 @@ export function WhatIfPage({ facilities }: { facilities: Facility[] }) {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-700">Est. Savings</span>
-                  <strong className="text-emerald-700">${result.lp_intervention.estimated_savings.toLocaleString()}</strong>
+                  <strong className="text-emerald-700">₹{result.lp_intervention.estimated_savings.toLocaleString('en-IN')}</strong>
                 </div>
               </div>
             </Card>
