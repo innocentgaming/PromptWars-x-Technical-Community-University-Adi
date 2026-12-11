@@ -137,6 +137,8 @@ beforeEach(() => {
         users: [],
         audit_logs: [],
       };
+    else if (url.includes('/api/auth/register'))
+      body = { id: 9, username: 'viewer_new', role: 'Viewer' };
     else if (url.includes('/api/simulation/state'))
       body = {
         ready: true,
@@ -169,6 +171,10 @@ beforeEach(() => {
 });
 
 describe('MediStock AI App', () => {
+  beforeEach(() => {
+    window.history.pushState({}, '', '/app');
+  });
+
   it('renders Executive Dashboard, navigates across key routes, and passes axe accessibility checks', async () => {
     const { container } = render(<App />);
     expect(await screen.findByText('Executive Supply Intelligence', {}, { timeout: 15000 })).toBeInTheDocument();
@@ -220,5 +226,57 @@ describe('MediStock AI App', () => {
     await waitFor(() => {
       expect(screen.getByText('District Community Clinic')).toBeInTheDocument();
     });
+  });
+
+  it('renders public website at / with 13 capabilities, routes to /features, /solutions, /about, /contact, passes axe, and launches /app', async () => {
+    window.history.pushState({}, '', '/');
+    const { container } = render(<App />);
+
+    expect(await screen.findByText(/Smarter Healthcare\. Zero Stockout Surprises\./i)).toBeInTheDocument();
+    expect(screen.getByText(/13 Healthcare Supply-Chain Modules/i)).toBeInTheDocument();
+    expect(screen.getByText(/Build a Smarter, More Resilient Healthcare Supply Chain\./i)).toBeInTheDocument();
+
+    const axeResults = await axe.run(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(axeResults.violations).toEqual([]);
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Features' })[0]);
+    expect(await screen.findByText('Complete Platform Capabilities')).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Solutions' })[0]);
+    expect(await screen.findByText(/Built for Every Node in the Last-Mile Network/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'About' })[0]);
+    expect(await screen.findByText(/Transparency & Simulated Data Notice/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Contact' })[0]);
+    expect(await screen.findByText('Connect with MediStock AI')).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Explore Platform/i })[0]);
+    expect(await screen.findByText('Executive Supply Intelligence', {}, { timeout: 10000 })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/app');
+  });
+
+  it('supports /register Viewer account creation and /login JWT sign-in into /app', async () => {
+    window.history.pushState({}, '', '/login');
+    render(<App />);
+
+    expect(await screen.findByText('Sign in to MediStock AI')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Register here' }));
+    expect(await screen.findByText('Create a MediStock AI Account')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'viewer_new' } });
+    fireEvent.change(screen.getByLabelText('Full Name'), { target: { value: 'New Viewer' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'viewer@sim.org' } });
+    fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: 'StrongPass@2026' } });
+    fireEvent.click(screen.getByRole('button', { name: /Register Viewer Account/i }));
+
+    expect(await screen.findByText(/Viewer account "viewer_new" created/i)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Sign In' })[0]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Admin' }));
+
+    expect(await screen.findByText('Executive Supply Intelligence', {}, { timeout: 10000 })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/app');
   });
 });

@@ -136,6 +136,11 @@ export const api = {
     setAuthToken(res.access_token);
     return res;
   },
+  register: (payload: { username: string; full_name: string; email: string; password: string }) =>
+    request<{ id: number; username: string; role: string }>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   getMe: () => request<AuthUser>('/api/auth/me'),
 
   getDashboard: (facilityId?: number | null) =>

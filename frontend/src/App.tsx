@@ -28,6 +28,11 @@ import { api, getAuthToken, getErrorMessage, setApiUserContext, setAuthToken } f
 import type { Facility, PageId, UserContext } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Badge, Button, Modal, StatusBanner } from './components/ui';
+import type { PublicRoute } from './pages/PublicWebsite';
+
+const PublicWebsite = lazy(() =>
+  import('./pages/PublicWebsite').then((m) => ({ default: m.PublicWebsite }))
+);
 
 const LiveSimulationModal = lazy(() =>
   import('./components/LiveSimulationModal').then((m) => ({ default: m.LiveSimulationModal }))
@@ -73,7 +78,20 @@ const NAV_ITEMS: Array<{
 
 const NAV_GROUPS: NavGroup[] = ['OVERVIEW', 'OPERATIONS', 'INTELLIGENCE', 'MONITORING', 'SYSTEM'];
 
+const PUBLIC_ROUTES: PublicRoute[] = ['/', '/features', '/solutions', '/about', '/contact', '/login', '/register'];
+
+function parsePathname(pathname: string): { mode: 'public'; publicRoute: PublicRoute } | { mode: 'app' } {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (PUBLIC_ROUTES.includes(clean as PublicRoute)) {
+    return { mode: 'public', publicRoute: clean as PublicRoute };
+  }
+  return { mode: 'app' };
+}
+
 export function App() {
+  const [routeState, setRouteState] = useState(() =>
+    parsePathname(typeof window !== 'undefined' ? window.location.pathname : '/')
+  );
   const [page, setPage] = useState<PageId>('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -93,6 +111,31 @@ export function App() {
   });
 
   const triggerRefresh = () => setRefreshKey((k) => k + 1);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRouteState(parsePathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigatePublic = (target: PublicRoute) => {
+    if (typeof window !== 'undefined' && window.location.pathname !== target) {
+      window.history.pushState({}, '', target);
+      window.scrollTo({ top: 0 });
+    }
+    setRouteState({ mode: 'public', publicRoute: target });
+  };
+
+  const openApp = (initialPage?: PageId) => {
+    if (initialPage) setPage(initialPage);
+    if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/app')) {
+      window.history.pushState({}, '', '/app');
+      window.scrollTo({ top: 0 });
+    }
+    setRouteState({ mode: 'app' });
+  };
 
   useEffect(() => {
     setApiUserContext(userContext);
@@ -214,12 +257,15 @@ export function App() {
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#087F75] text-white shadow-xs ring-1 ring-white/15"
-              aria-hidden="true"
+            <button
+              type="button"
+              onClick={() => navigatePublic('/')}
+              title="Back to MediStock AI Home"
+              aria-label="Back to MediStock AI Home"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#087F75] text-white shadow-xs ring-1 ring-white/15 cursor-pointer"
             >
-              <Activity className="h-4.5 w-4.5 text-[#16B8A6]" />
-            </div>
+              <Activity className="h-4.5 w-4.5 text-[#16B8A6]" aria-hidden="true" />
+            </button>
             {!collapsed && (
               <div className="min-w-0">
                 <div className="text-sm font-bold tracking-tight text-white truncate">MediStock AI</div>
@@ -334,6 +380,34 @@ export function App() {
       </div>
     </div>
   );
+
+  if (routeState.mode === 'public') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <ErrorBoundary>
+          <Suspense
+            fallback={
+              <div className="flex min-h-screen items-center justify-center bg-[#F5F8FA] text-sm text-[#526675]">
+                Loading MediStock AI...
+              </div>
+            }
+          >
+            <PublicWebsite
+              route={routeState.publicRoute}
+              isAuthenticated={isAuthenticated}
+              onNavigatePublic={navigatePublic}
+              onOpenApp={openApp}
+              onAuthenticated={(u) => {
+                setUserContext(u);
+                setIsAuthenticated(true);
+                triggerRefresh();
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
