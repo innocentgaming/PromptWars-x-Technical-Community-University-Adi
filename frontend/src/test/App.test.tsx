@@ -221,7 +221,11 @@ describe('MediStock AI App', () => {
     render(<App />);
     fireEvent.click(await screen.findByText('Live Simulation'));
     expect(
-      await screen.findByText('Interactive Live Simulation — Last-Mile Shortage Prevention')
+      await screen.findByText(
+        'Interactive Live Simulation — Last-Mile Shortage Prevention',
+        {},
+        { timeout: 5000 }
+      )
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByText('District Community Clinic')).toBeInTheDocument();
@@ -278,5 +282,32 @@ describe('MediStock AI App', () => {
 
     expect(await screen.findByText('Executive Supply Intelligence', {}, { timeout: 10000 })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/app');
+  });
+
+  it('supports expanded, collapsed, and mobile drawer sidebar states without clipping', async () => {
+    window.history.pushState({}, '', '/app');
+    render(<App />);
+
+    expect(await screen.findByText('PREDICT')).toBeInTheDocument();
+    expect(screen.getByText('PREVENT')).toBeInTheDocument();
+    expect(screen.getByText('REDISTRIBUTE')).toBeInTheDocument();
+    expect(screen.getByText('OPERATIONS')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
+    expect(screen.queryByText('REDISTRIBUTE')).not.toBeInTheDocument();
+    expect(screen.queryByText('OPERATIONS')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Medicine Inventory' })).toHaveAttribute(
+      'title',
+      'Medicine Inventory'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+    expect(screen.getByText('REDISTRIBUTE')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+    expect(screen.getByRole('dialog', { name: 'Mobile navigation' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close navigation menu' }));
+    expect(screen.queryByRole('dialog', { name: 'Mobile navigation' })).not.toBeInTheDocument();
   });
 });

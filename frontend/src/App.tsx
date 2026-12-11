@@ -248,12 +248,12 @@ export function App() {
     }
   };
 
-  const renderSidebar = (collapsed: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-[#073B3A] text-white">
-      <div>
+  const renderSidebar = (collapsed: boolean, isMobileDrawer = false) => (
+    <div className="flex h-full flex-col justify-between overflow-x-hidden bg-[#073B3A] text-white">
+      <div className="flex min-h-0 flex-1 flex-col">
         <div
-          className={`flex h-16 items-center border-b border-white/10 ${
-            collapsed ? 'justify-center px-2' : 'justify-between px-4'
+          className={`flex min-h-16 shrink-0 items-center border-b border-white/10 ${
+            collapsed ? 'justify-center px-2 py-3' : 'justify-between gap-2 px-3.5 py-3'
           }`}
         >
           <button
@@ -261,38 +261,55 @@ export function App() {
             onClick={() => navigatePublic('/')}
             title="Back to MediStock AI Home"
             aria-label="Back to MediStock AI Home"
-            className="min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] cursor-pointer"
+            className={`flex min-w-0 items-center rounded-lg py-0.5 transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] cursor-pointer ${
+              collapsed ? 'justify-center' : 'flex-1 text-left'
+            }`}
           >
-            <MediStockLogo variant={collapsed ? 'symbol' : 'horizontal'} tone="dark" />
+            <MediStockLogo
+              variant={collapsed ? 'symbol' : 'horizontal'}
+              tone="dark"
+              showTagline={!collapsed}
+            />
           </button>
-          {!collapsed && (
+          {!collapsed && !isMobileDrawer && (
             <button
               type="button"
               onClick={() => setSidebarCollapsed(true)}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="hidden rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:inline-flex cursor-pointer"
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] lg:inline-flex cursor-pointer"
             >
               <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+          {!collapsed && isMobileDrawer && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation menu"
+              title="Close navigation menu"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] lg:hidden cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
         {collapsed && (
-          <div className="hidden justify-center pt-2 lg:flex">
+          <div className="hidden shrink-0 justify-center border-b border-white/10 py-2 lg:flex">
             <button
               type="button"
               onClick={() => setSidebarCollapsed(false)}
               aria-label="Expand sidebar"
               title="Expand sidebar"
-              className="rounded-lg p-1.5 text-white/75 hover:bg-white/10 hover:text-white cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] cursor-pointer"
             >
               <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         )}
 
-        <nav className="space-y-3 p-3" aria-label="Main Navigation">
+        <nav className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden p-3" aria-label="Main Navigation">
           {NAV_GROUPS.map((group) => {
             const items = NAV_ITEMS.filter((i) => i.group === group);
             return (
@@ -411,7 +428,7 @@ export function App() {
 
         <aside
           className={`hidden shrink-0 transition-[width] duration-200 lg:block ${
-            sidebarCollapsed ? 'w-[72px]' : 'w-64'
+            sidebarCollapsed ? 'w-[72px]' : 'w-[272px]'
           }`}
         >
           {renderSidebar(sidebarCollapsed)}
@@ -420,15 +437,9 @@ export function App() {
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
             <div className="fixed inset-0 bg-[#172B2A]/40" onClick={() => setMobileOpen(false)} />
-            <div className="relative z-10 w-64">{renderSidebar(false)}</div>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close menu"
-              className="relative z-10 m-3 h-9 w-9 rounded-full bg-white p-2 text-[#172B2A] shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F75]"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
+            <div className="relative z-10 h-full w-[272px] max-w-[85vw] shadow-2xl">
+              {renderSidebar(false, true)}
+            </div>
           </div>
         )}
 

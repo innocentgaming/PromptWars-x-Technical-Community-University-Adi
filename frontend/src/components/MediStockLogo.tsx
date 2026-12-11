@@ -25,7 +25,7 @@ export function MediStockLogo({
   const isDark = tone === 'dark';
 
   const symbolSize =
-    variant === 'symbol' ? 'h-12 w-12' : variant === 'compact' ? 'h-8 w-8' : 'h-10 w-10';
+    variant === 'symbol' ? 'h-10 w-10' : variant === 'compact' ? 'h-8 w-8' : 'h-9 w-9';
 
   const mainStroke = isMono ? 'currentColor' : `url(#${gradId})`;
   const orbitStroke = isMono ? 'currentColor' : isDark ? '#9EE8DC' : '#16B8A6';
@@ -89,10 +89,10 @@ export function MediStockLogo({
   const displayTagline = showTagline || variant === 'horizontal';
 
   return (
-    <span className={cn('inline-flex items-center gap-2.5 min-w-0', className)}>
+    <span className={cn('inline-flex items-center gap-2 min-w-0 max-w-full', className)}>
       {symbol}
-      <span className="min-w-0 text-left">
-        <span className="flex items-baseline gap-1 text-sm font-bold tracking-tight truncate">
+      <span className="min-w-0 flex flex-col justify-center text-left">
+        <span className="flex items-baseline gap-1 text-[15px] leading-tight font-bold tracking-tight">
           <span className={cn(isMono ? 'text-current' : isDark ? 'text-white' : 'text-[#172B3A]')}>
             MediStock
           </span>
@@ -103,8 +103,8 @@ export function MediStockLogo({
         {displayTagline && (
           <span
             className={cn(
-              'mt-0.5 flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.14em] truncate',
-              isMono ? 'text-current opacity-75' : isDark ? 'text-[#9EE8DC]/85' : 'text-[#64748B]'
+              'mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[8.5px] leading-tight font-semibold uppercase tracking-[0.06em] whitespace-nowrap',
+              isMono ? 'text-current opacity-75' : isDark ? 'text-[#9EE8DC]/90' : 'text-[#64748B]'
             )}
           >
             <span>PREDICT</span>
